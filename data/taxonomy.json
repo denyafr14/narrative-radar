@@ -1,0 +1,951 @@
+{
+ "version": "taxonomy-v1",
+ "label": "Curated seed taxonomy \u2014 editorial classification, not objective fact",
+ "reviewed_at": "2026-12-13",
+ "narratives": [
+  {
+   "slug": "ai-agents",
+   "name": "AI & AI Agents",
+   "description": "Compute, models and autonomous agents on-chain.",
+   "coingecko_category_id": "artificial-intelligence",
+   "assets": [
+    {
+     "coingecko_id": "bittensor",
+     "symbol": "tao",
+     "name": "Bittensor",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Decentralized ML network; flagship AI narrative asset.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "fetch-ai",
+     "symbol": "fet",
+     "name": "Artificial Superintelligence Alliance",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Artificial Superintelligence Alliance token (FET).",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "render-token",
+     "symbol": "render",
+     "name": "Render",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "GPU rendering network, also DePIN.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "near",
+     "symbol": "near",
+     "name": "NEAR Protocol",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.6,
+     "rationale": "L1 positioning around AI / user-owned AI.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "ocean-protocol",
+     "symbol": "ocean",
+     "name": "Ocean Protocol",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Data marketplace for AI.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "singularitynet",
+     "symbol": "agix",
+     "name": "SingularityNET",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Decentralized AI services marketplace.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "virtual-protocol",
+     "symbol": "virtual",
+     "name": "Virtuals Protocol",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "AI agent launchpad/economy.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "depin",
+   "name": "DePIN",
+   "description": "Decentralized physical infrastructure networks.",
+   "coingecko_category_id": "depin",
+   "assets": [
+    {
+     "coingecko_id": "helium",
+     "symbol": "hnt",
+     "name": "Helium",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Wireless DePIN network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "render-token",
+     "symbol": "render",
+     "name": "Render",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Distributed GPU compute.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "iota",
+     "symbol": "iota",
+     "name": "IOTA",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.55,
+     "rationale": "IoT-oriented ledger (seed candidate from kit).",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "hivemapper",
+     "symbol": "honey",
+     "name": "Hivemapper",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Decentralized mapping network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "filecoin",
+     "symbol": "fil",
+     "name": "Filecoin",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Decentralized storage network, also Storage.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "arweave",
+     "symbol": "ar",
+     "name": "Arweave",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Permanent storage network, also Storage.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "grass",
+     "symbol": "grass",
+     "name": "Grass",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Bandwidth-sharing DePIN.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "rwa",
+   "name": "RWA",
+   "description": "Tokenized real-world assets and credit.",
+   "coingecko_category_id": "real-world-assets-rwa",
+   "assets": [
+    {
+     "coingecko_id": "ondo-finance",
+     "symbol": "ondo",
+     "name": "Ondo",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Tokenized treasuries / RWA issuer.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "centrifuge",
+     "symbol": "cfg",
+     "name": "Centrifuge [OLD]",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Real-world credit tokenization.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "polymesh",
+     "symbol": "polyx",
+     "name": "Polymesh",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Regulated securities chain.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "syrup",
+     "symbol": "syrup",
+     "name": "Maple Finance",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "On-chain private credit.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "goldfinch",
+     "symbol": "gfi",
+     "name": "Goldfinch",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Decentralized credit protocol.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "reserve-rights-token",
+     "symbol": "rsr",
+     "name": "Reserve Rights",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.6,
+     "rationale": "Asset-backed stablecoin governance.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "defi",
+   "name": "DeFi",
+   "description": "Decentralized exchanges, lending and yield.",
+   "coingecko_category_id": "decentralized-finance-defi",
+   "assets": [
+    {
+     "coingecko_id": "uniswap",
+     "symbol": "uni",
+     "name": "Uniswap",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Largest DEX governance token.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "aave",
+     "symbol": "aave",
+     "name": "Aave",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Lending protocol.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "jupiter-exchange-solana",
+     "symbol": "jup",
+     "name": "Jupiter",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Solana DEX aggregator.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "lido-dao",
+     "symbol": "ldo",
+     "name": "Lido DAO",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Liquid staking.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "curve-dao-token",
+     "symbol": "crv",
+     "name": "Curve DAO",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Stablecoin AMM.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "raydium",
+     "symbol": "ray",
+     "name": "Raydium",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Solana AMM/DEX.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "meme",
+   "name": "Meme Economy",
+   "description": "Attention-driven meme assets.",
+   "coingecko_category_id": "meme-token",
+   "assets": [
+    {
+     "coingecko_id": "dogecoin",
+     "symbol": "doge",
+     "name": "Dogecoin",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Original meme asset.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "bonk",
+     "symbol": "bonk",
+     "name": "Bonk",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Solana meme asset.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "dogwifcoin",
+     "symbol": "wif",
+     "name": "dogwifhat",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Solana meme asset.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "pepe",
+     "symbol": "pepe",
+     "name": "Pepe",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Ethereum meme asset.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "shiba-inu",
+     "symbol": "shib",
+     "name": "Shiba Inu",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Meme ecosystem token.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "popcat",
+     "symbol": "popcat",
+     "name": "Popcat",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Solana meme asset.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "gaming",
+   "name": "Gaming & Metaverse",
+   "description": "On-chain games and virtual worlds.",
+   "coingecko_category_id": "gaming",
+   "assets": [
+    {
+     "coingecko_id": "immutable-x",
+     "symbol": "imx",
+     "name": "Immutable",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Gaming L2 / NFT infrastructure.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "gala",
+     "symbol": "gala",
+     "name": "GALA",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Gaming ecosystem.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "beam-2",
+     "symbol": "beam",
+     "name": "Beam",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Gaming network (Beam).",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "ronin",
+     "symbol": "ron",
+     "name": "Ronin",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Gaming sidechain (Axie).",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "the-sandbox",
+     "symbol": "sand",
+     "name": "The Sandbox",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Metaverse platform.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "decentraland",
+     "symbol": "mana",
+     "name": "Decentraland",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Virtual world.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "axie-infinity",
+     "symbol": "axs",
+     "name": "Axie Infinity",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Play-to-earn game.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "layer1",
+   "name": "Layer 1 Ecosystems",
+   "description": "Base-layer smart-contract platforms.",
+   "coingecko_category_id": "layer-1",
+   "assets": [
+    {
+     "coingecko_id": "solana",
+     "symbol": "sol",
+     "name": "Solana",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Solana L1.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "avalanche-2",
+     "symbol": "avax",
+     "name": "Avalanche",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Avalanche L1.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "sui",
+     "symbol": "sui",
+     "name": "Sui",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Sui L1.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "near",
+     "symbol": "near",
+     "name": "NEAR Protocol",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "NEAR L1, also AI.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "cardano",
+     "symbol": "ada",
+     "name": "Cardano",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Cardano L1.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "polkadot",
+     "symbol": "dot",
+     "name": "Polkadot",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Polkadot relay chain.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "aptos",
+     "symbol": "apt",
+     "name": "Aptos",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Aptos L1.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "layer2",
+   "name": "Layer 2 & Scaling",
+   "description": "Rollups and scaling layers.",
+   "coingecko_category_id": "layer-2",
+   "assets": [
+    {
+     "coingecko_id": "arbitrum",
+     "symbol": "arb",
+     "name": "Arbitrum",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Ethereum L2 rollup.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "optimism",
+     "symbol": "op",
+     "name": "Optimism",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Ethereum L2 rollup.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "polygon-ecosystem-token",
+     "symbol": "pol",
+     "name": "POL (ex-MATIC)",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Polygon ecosystem token.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "starknet",
+     "symbol": "strk",
+     "name": "Starknet",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "ZK rollup.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "zksync",
+     "symbol": "zk",
+     "name": "ZKsync",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "ZK rollup.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "immutable-x",
+     "symbol": "imx",
+     "name": "Immutable",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.7,
+     "rationale": "Gaming-focused L2, also Gaming.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "mantle",
+     "symbol": "mnt",
+     "name": "Mantle",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Modular L2.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "infra-oracles",
+   "name": "Infrastructure & Oracles",
+   "description": "Oracles, indexing and cross-chain infra.",
+   "coingecko_category_id": "oracle",
+   "assets": [
+    {
+     "coingecko_id": "chainlink",
+     "symbol": "link",
+     "name": "Chainlink",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Oracle network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "pyth-network",
+     "symbol": "pyth",
+     "name": "Pyth Network",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Solana-native oracle network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "api3",
+     "symbol": "api3",
+     "name": "Api3",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "First-party oracle network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "the-graph",
+     "symbol": "grt",
+     "name": "The Graph",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Indexing protocol.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "band-protocol",
+     "symbol": "band",
+     "name": "Band",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Oracle network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "wormhole",
+     "symbol": "w",
+     "name": "Wormhole",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Cross-chain messaging.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "payments",
+   "name": "Payments & Stablecoins",
+   "description": "Payment rails and stable value.",
+   "coingecko_category_id": "stablecoins",
+   "assets": [
+    {
+     "coingecko_id": "ripple",
+     "symbol": "xrp",
+     "name": "XRP",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Cross-border payments asset.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "stellar",
+     "symbol": "xlm",
+     "name": "Stellar",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Payments network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "tether",
+     "symbol": "usdt",
+     "name": "Tether",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Largest USD stablecoin.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "usd-coin",
+     "symbol": "usdc",
+     "name": "USDC",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "USD stablecoin.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "dai",
+     "symbol": "dai",
+     "name": "Dai",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Decentralized stablecoin.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "hedera-hashgraph",
+     "symbol": "hbar",
+     "name": "Hedera",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.6,
+     "rationale": "Enterprise DLT / payments.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "privacy",
+   "name": "Privacy",
+   "description": "Privacy-preserving assets and protocols.",
+   "coingecko_category_id": "privacy-coins",
+   "assets": [
+    {
+     "coingecko_id": "monero",
+     "symbol": "xmr",
+     "name": "Monero",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Privacy coin.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "zcash",
+     "symbol": "zec",
+     "name": "Zcash",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Shielded transactions.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "oasis-network",
+     "symbol": "rose",
+     "name": "Oasis",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.75,
+     "rationale": "Confidential compute L1.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "secret",
+     "symbol": "scrt",
+     "name": "Secret",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "Confidential smart contracts.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "railgun",
+     "symbol": "rail",
+     "name": "Railgun",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.85,
+     "rationale": "On-chain privacy system.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "tornado-cash",
+     "symbol": "torn",
+     "name": "Tornado Cash",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Privacy mixer governance.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  },
+  {
+   "slug": "storage",
+   "name": "Decentralized Storage",
+   "description": "Decentralized file storage networks.",
+   "coingecko_category_id": "storage",
+   "assets": [
+    {
+     "coingecko_id": "filecoin",
+     "symbol": "fil",
+     "name": "Filecoin",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Storage network.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "arweave",
+     "symbol": "ar",
+     "name": "Arweave",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.95,
+     "rationale": "Permanent storage.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "storj",
+     "symbol": "storj",
+     "name": "Storj",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Decentralized cloud storage.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "siacoin",
+     "symbol": "sc",
+     "name": "Siacoin",
+     "membership_type": "core",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.9,
+     "rationale": "Storage marketplace.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "bittorrent",
+     "symbol": "btt",
+     "name": "BitTorrent",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.6,
+     "rationale": "P2P file-sharing token.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    },
+    {
+     "coingecko_id": "swarm-bzz",
+     "symbol": "bzz",
+     "name": "Swarm",
+     "membership_type": "adjacent",
+     "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
+     "confidence": 0.8,
+     "rationale": "Ethereum Swarm storage.",
+     "active": true,
+     "reviewed_at": "2026-12-13"
+    }
+   ]
+  }
+ ],
+ "excluded_candidates": []
+}

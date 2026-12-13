@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="NARRATIVE RADAR"><g opacity="0.9"><circle cx="32" cy="32" r="26" fill="none" stroke="#65738A" stroke-width="2.6"/>
+<circle cx="32" cy="32" r="16.5" fill="none" stroke="#65738A" stroke-width="2.08" opacity="0.55"/>
+<path d="M32 32 L32 6 A26 26 0 0 1 50.4 13.6 Z" fill="#98A5B8" opacity="0.28"/>
+<line x1="32" y1="32" x2="50.4" y2="13.6" stroke="#98A5B8" stroke-width="2.6" stroke-linecap="round"/>
+<circle cx="44" cy="22" r="3.6" fill="#98A5B8"/>
+<circle cx="22" cy="42" r="2.8" fill="#98A5B8"/>
+<circle cx="32" cy="32" r="3.2" fill="#98A5B8"/></g>
+<line x1="14" y1="56" x2="50" y2="56" stroke="#65738A" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 4"/></svg>
