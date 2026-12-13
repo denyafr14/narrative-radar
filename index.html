@@ -4,24 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NARRATIVE RADAR — See the narrative before the market sees it</title>
-<meta name="description" content="Evidence-driven crypto narrative intelligence: momentum scores, breadth, early signals, Solana DEX evidence and on-chain report attestation. Data by CoinGecko.">
+<meta name="description" content="Evidence-driven crypto narrative intelligence: explainable momentum scores for 12 narratives from live CoinGecko data, breadth, early signals, Solana DEX evidence and on-chain report attestation.">
+<meta name="theme-color" content="#080B12">
 <link rel="icon" href="public/brand/favicon.svg" type="image/svg+xml">
-<meta property="og:title" content="NARRATIVE RADAR">
-<meta property="og:description" content="See the narrative before the market sees it.">
-<meta property="og:image" content="public/og/og-image.svg">
+<link rel="canonical" href="https://denyafr14.github.io/narrative-radar/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NARRATIVE RADAR — See the narrative before the market sees it">
+<meta property="og:description" content="Which crypto narratives are gaining momentum — with the evidence shown. 12 narratives, 72 verified assets, live CoinGecko data, Solana report attestation.">
+<meta property="og:url" content="https://denyafr14.github.io/narrative-radar/">
+<meta property="og:image" content="https://denyafr14.github.io/narrative-radar/public/og/og-image.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NARRATIVE RADAR">
+<meta name="twitter:description" content="See the narrative before the market sees it. Explainable narrative momentum from live CoinGecko data.">
+<meta name="twitter:image" content="https://denyafr14.github.io/narrative-radar/public/og/og-image.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip-link" href="#overview">Skip to content</a>
 <header class="topbar">
-  <a class="brand" href="#overview"><img src="public/brand/radar-mark.svg" alt="" width="34" height="34">
+  <a class="brand" href="#overview" aria-label="NARRATIVE RADAR home"><img src="public/brand/radar-mark.svg" alt="" width="34" height="34">
     <span>NARRATIVE <b>RADAR</b></span></a>
   <div class="top-actions">
-    <span id="freshness" class="badge badge-warn">loading data…</span>
-    <button id="refreshBtn" class="btn btn-ghost" type="button">↻ Refresh live</button>
+    <span id="freshness" class="badge badge-warn" role="status" aria-live="polite">loading data…</span>
+    <button id="refreshBtn" class="btn btn-ghost" type="button" aria-label="Refresh live data"><span class="refresh-icon" aria-hidden="true">↻</span> Refresh live</button>
   </div>
 </header>
+<nav class="mobilenav" aria-label="Sections">
+  <a href="#overview">Overview</a><a href="#discovery">Discovery</a><a href="#detail">Detail</a>
+  <a href="#signals">Signals</a><a href="#rotation">Rotation</a><a href="#solana">Solana</a>
+  <a href="#brief">Brief</a><a href="#reports">Reports</a><a href="#method">Method</a>
+</nav>
 <div class="layout">
   <nav class="sidenav" aria-label="Sections">
     <a href="#overview">Overview</a><a href="#discovery">Narrative Discovery</a>
@@ -29,90 +44,143 @@
     <a href="#rotation">Rotation Map</a><a href="#solana">Solana Intelligence</a>
     <a href="#brief">Structured Brief</a><a href="#reports">On-chain Reports</a>
     <a href="#method">Methodology</a>
+    <div class="sidenav-note">Descriptive analytics.<br>Not financial advice.</div>
   </nav>
-  <main>
-    <section id="overview" class="panel-section">
-      <h1>Global Market Pulse</h1>
-      <p class="sub">Which narratives are gaining or losing relative market attention — with the evidence shown.
-      Scores are descriptive (methodology <code>nr-v1</code>), not trading signals.</p>
-      <div id="globalCards" class="cards"></div>
-      <div class="grid2">
-        <div class="panel"><h2>Strongest narratives</h2><div id="strongest"></div></div>
-        <div class="panel"><h2>Weakest narratives</h2><div id="weakest"></div></div>
+  <main id="main">
+    <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+    <section id="overview" class="panel-section" aria-labelledby="overview-h">
+      <div class="hero">
+        <div class="hero-radar" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="radar-svg">
+            <circle cx="60" cy="60" r="54" class="radar-ring"/>
+            <circle cx="60" cy="60" r="36" class="radar-ring dim"/>
+            <circle cx="60" cy="60" r="18" class="radar-ring dim"/>
+            <line x1="60" y1="6" x2="60" y2="114" class="radar-cross"/>
+            <line x1="6" y1="60" x2="114" y2="60" class="radar-cross"/>
+            <g class="radar-sweep">
+              <path d="M60 60 L60 6 A54 54 0 0 1 98.2 21.8 Z" class="radar-beam"/>
+              <line x1="60" y1="60" x2="98.2" y2="21.8" class="radar-edge"/>
+            </g>
+            <circle cx="86" cy="40" r="4" class="radar-dot cyan"/>
+            <circle cx="40" cy="82" r="3" class="radar-dot"/>
+            <circle cx="60" cy="60" r="3.4" class="radar-dot"/>
+          </svg>
+        </div>
+        <div class="hero-text">
+          <p class="eyebrow">Crypto narrative intelligence · methodology nr-v1</p>
+          <h1 id="overview-h">See the narrative before the market sees it.</h1>
+          <p class="sub">Momentum scores for 12 crypto narratives from live CoinGecko data — every score
+          broken into its evidence, missing factors labelled, never invented.</p>
+          <p id="takeaway" class="takeaway" aria-live="polite">Reading the market…</p>
+        </div>
       </div>
-      <div class="panel"><h2>Data status</h2><div id="dataStatus" class="mono small"></div></div>
+      <div id="globalCards" class="cards" aria-label="Global market metrics"></div>
+      <div class="grid2">
+        <div class="panel"><h2>All narratives, ranked</h2><div id="rankBars"></div>
+          <p class="meta">Score 0–100 (nr-v1). Click a row for detail. Coverage is printed — missing
+          factors are excluded and weights renormalized, never zero-filled.</p></div>
+        <div>
+          <div class="panel"><h2>Strongest</h2><div id="strongest"></div></div>
+          <div class="panel"><h2>Weakest</h2><div id="weakest"></div></div>
+        </div>
+      </div>
+      <div class="panel"><h2>Data status</h2><div id="dataStatus"></div></div>
     </section>
 
-    <section id="discovery" class="panel-section">
-      <h1>Narrative Discovery</h1>
+    <section id="discovery" class="panel-section" aria-labelledby="discovery-h">
+      <h1 id="discovery-h">Narrative Discovery</h1>
+      <p class="sub">Search, filter, sort and compare. Taxonomy is a curated seed (editorial);
+      asset IDs verified against CoinGecko. Sparklines are the 7d median index of tracked assets.</p>
       <div class="controls">
-        <input id="search" type="search" placeholder="Search narrative or asset (e.g. Solana, BONK)…" aria-label="Search">
+        <input id="search" type="search" placeholder="Search narrative or asset (e.g. Solana, BONK)…" aria-label="Search narratives or assets">
         <select id="bandFilter" aria-label="Filter by band">
           <option value="">All bands</option><option>Very Weak</option><option>Weak</option>
           <option>Neutral</option><option>Strong</option><option>Very Strong</option><option>Exceptional</option>
         </select>
-        <select id="sortBy" aria-label="Sort by">
+        <select id="sortBy" aria-label="Sort narratives">
           <option value="score">Sort: score</option><option value="mcap">Sort: market cap</option>
           <option value="volume">Sort: volume 24h</option><option value="breadth">Sort: breadth</option>
           <option value="name">Sort: name</option>
         </select>
       </div>
-      <p class="sub small">Tick “compare” on up to 3 narratives. Click a card for detail. Taxonomy is a curated seed (editorial), IDs verified against CoinGecko.</p>
+      <p id="discoveryCount" class="meta" aria-live="polite"></p>
       <div id="narrativeGrid" class="narr-grid"></div>
       <div id="compareBox" class="panel" hidden><h2>Compare</h2><div id="compareTable" class="tablewrap"></div></div>
     </section>
 
-    <section id="detail" class="panel-section">
-      <h1>Narrative Detail</h1>
-      <div class="controls"><select id="detailSelect" aria-label="Select narrative"></select></div>
+    <section id="detail" class="panel-section" aria-labelledby="detail-h">
+      <h1 id="detail-h">Narrative Detail</h1>
+      <div class="controls"><label class="meta" for="detailSelect">Narrative</label>
+        <select id="detailSelect" aria-label="Select narrative"></select></div>
       <div id="detailBody"></div>
     </section>
 
-    <section id="signals" class="panel-section">
-      <h1>Early Signals</h1>
-      <p class="sub">Rule-based detections from the current evidence. Each signal states why it fired and its limitations; persistence needs repeated observations.</p>
+    <section id="signals" class="panel-section" aria-labelledby="signals-h">
+      <h1 id="signals-h">Early Signals</h1>
+      <p class="sub">Rule-based detections from the current evidence. Each signal states why it fired
+      and its limitations; persistence needs repeated observations.</p>
+      <div id="signalSummary" class="controls" role="group" aria-label="Filter signals by type"></div>
       <div id="signalList"></div>
     </section>
 
-    <section id="rotation" class="panel-section">
-      <h1>Rotation Map — relative narrative strength</h1>
-      <p class="sub">Relative attention across windows. Market-cap/volume changes alone do <b>not</b> prove capital moved between sectors, so this is never labelled “capital flow”.</p>
-      <div id="rotationTable" class="tablewrap panel"></div>
+    <section id="rotation" class="panel-section" aria-labelledby="rotation-h">
+      <h1 id="rotation-h">Rotation Map — relative narrative strength</h1>
+      <p class="sub">Percentile rank of median asset change per window (100 = strongest of the 12).
+      Market-cap/volume changes alone do <b>not</b> prove capital moved between sectors,
+      so this is never labelled “capital flow”.</p>
+      <div class="panel"><div id="rotationTable" class="tablewrap"></div>
+      <div class="legend" aria-hidden="true"><span>Weaker</span><span class="legend-bar"></span><span>Stronger</span>
+        <span class="meta">cell = window percentile · #n = rank of 12 · ▲▼ = rank change vs previous window</span></div></div>
     </section>
 
-    <section id="solana" class="panel-section">
-      <h1>Solana Intelligence</h1>
+    <section id="solana" class="panel-section" aria-labelledby="solana-h">
+      <h1 id="solana-h">Solana Intelligence</h1>
+      <p class="sub">Solana-ecosystem assets from the taxonomy plus trending DEX pools from GeckoTerminal —
+      attention evidence, not quality endorsement.</p>
       <div id="solanaBody"></div>
     </section>
 
-    <section id="brief" class="panel-section">
-      <h1>Structured Brief</h1>
+    <section id="brief" class="panel-section" aria-labelledby="brief-h">
+      <h1 id="brief-h">Structured Brief</h1>
       <p class="sub"><span class="badge badge-warn">AI provider not configured</span>
-      This brief is generated deterministically from the structured evidence below — it is <b>not</b> AI-generated and invents no numbers.</p>
-      <div class="controls"><select id="briefSelect" aria-label="Select narrative for brief"></select>
-      <button id="briefBtn" class="btn" type="button">Generate brief</button></div>
-      <div id="briefBody"></div>
+      Generated deterministically from the structured evidence — <b>not</b> AI-generated, invents no numbers.</p>
+      <div class="controls"><label class="meta" for="briefSelect">Narrative</label>
+        <select id="briefSelect" aria-label="Select narrative for brief"></select>
+        <button id="briefBtn" class="btn" type="button">Generate brief</button>
+        <button id="briefCopyBtn" class="btn btn-ghost" type="button" disabled>Copy brief</button></div>
+      <div id="briefBody"><div class="panel empty-state"><img src="public/icons/empty-state.svg" width="72" height="72" alt="">
+        <p class="sub">Pick a narrative and generate an evidence brief.</p></div></div>
     </section>
 
-    <section id="reports" class="panel-section">
-      <h1>On-chain Reports — Solana attestation</h1>
-      <p class="sub">Canonical JSON → SHA-256 → compact Memo <code>NARRATIVE_RADAR|V1|REPORT_ID|HASH</code>.
-      Signing happens only in your wallet, on Devnet, when you click. Verification re-fetches the transaction and checks the memo + hash; a signature alone is never shown as “verified”.</p>
-      <div class="controls">
-        <button id="reportBtn" class="btn" type="button">Generate report from current data</button>
-        <button id="downloadBtn" class="btn btn-ghost" type="button" disabled>Download report JSON</button>
-        <button id="signBtn" class="btn btn-ghost" type="button" disabled>Sign memo on Devnet (wallet)</button>
-      </div>
-      <div id="reportBody" class="mono small panel">No report generated yet.</div>
-      <div class="controls" style="margin-top:12px">
-        <input id="verifySig" type="text" placeholder="Paste a Devnet transaction signature to verify…" aria-label="Transaction signature" style="flex:1;min-width:220px">
-        <button id="verifyBtn" class="btn" type="button">Verify on Devnet</button>
-      </div>
-      <div id="verifyBody" class="mono small"></div>
+    <section id="reports" class="panel-section" aria-labelledby="reports-h">
+      <h1 id="reports-h">On-chain Reports — Solana attestation</h1>
+      <p class="sub">Prove a report existed in this exact form: canonical JSON → SHA-256 → compact Memo
+      <code>NARRATIVE_RADAR|V1|REPORT_ID|HASH</code> on Solana Devnet. Signing happens only in your
+      wallet, only when you click. A signature alone is never shown as “verified”.</p>
+      <ol class="steps">
+        <li class="step" id="step1"><div class="step-head"><span class="step-num">1</span><h2>Generate report</h2></div>
+          <p class="meta">Hashes the current scored data (canonical serialization, SHA-256).</p>
+          <button id="reportBtn" class="btn" type="button">Generate report from current data</button>
+          <div id="reportBody" class="step-body"><p class="meta">No report generated yet.</p></div></li>
+        <li class="step" id="step2"><div class="step-head"><span class="step-num">2</span><h2>Download or sign</h2></div>
+          <p class="meta">Keep the JSON, and/or attest its hash with a Devnet Memo transaction from your wallet.</p>
+          <div class="controls">
+            <button id="downloadBtn" class="btn btn-ghost" type="button" disabled>Download report JSON</button>
+            <button id="signBtn" class="btn btn-ghost" type="button" disabled>Sign memo on Devnet (wallet)</button>
+          </div></li>
+        <li class="step" id="step3"><div class="step-head"><span class="step-num">3</span><h2>Verify</h2></div>
+          <p class="meta">Re-fetches the transaction from Devnet RPC and compares memo + recomputed hash.</p>
+          <div class="controls">
+            <input id="verifySig" type="text" placeholder="Paste a Devnet transaction signature…" aria-label="Transaction signature">
+            <button id="verifyBtn" class="btn" type="button">Verify on Devnet</button>
+          </div>
+          <div id="verifyBody" class="step-body" aria-live="polite"></div></li>
+      </ol>
     </section>
 
-    <section id="method" class="panel-section">
-      <h1>Methodology (nr-v1)</h1>
+    <section id="method" class="panel-section" aria-labelledby="method-h">
+      <h1 id="method-h">Methodology (nr-v1)</h1>
       <div class="panel small">
         <p><code>S = 0.25P + 0.25V + 0.20B + 0.20O + 0.10C</code></p>
         <ul>
@@ -122,15 +190,18 @@
           <li><b>O</b> — on-chain evidence. Missing in v1 (DEX pools are shown in Solana Intelligence but not mapped to narratives), so it is excluded, never zero.</li>
           <li><b>C</b> — consistency across browser-collected observations; missing until ≥2 observations exist.</li>
           <li>Missing factors are excluded and weights renormalized. Coverage = available weight. Below 40% coverage the score is unavailable.</li>
+          <li><b>Sparkline</b> — display only: each asset's CoinGecko 7d sparkline is resampled to 28 points, normalized to 100 at its start, and the per-point median across the narrative's assets is drawn. Not used in the score.</li>
         </ul>
-        <p>Full definition, limitations (incl. stablecoin turnover inflating Payments V): <code>docs/scoring-methodology.md</code> in the repository.</p>
+        <p>Full definition and limitations (incl. stablecoin turnover inflating Payments V):
+        <a href="https://github.com/denyafr14/narrative-radar/blob/main/docs/scoring-methodology.md" target="_blank" rel="noopener">docs/scoring-methodology.md</a>.</p>
       </div>
     </section>
     <footer class="footer">
-      <img src="public/brand/radar-mark.svg" alt="" width="20" height="20">
+      <img src="public/brand/radar-mark.svg" alt="" width="20" height="20" loading="lazy">
       <span>NARRATIVE RADAR · See the narrative before the market sees it. · Market data by
       <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> ·
       Solana pool data by <a href="https://www.geckoterminal.com" target="_blank" rel="noopener">GeckoTerminal</a> ·
+      <a href="https://github.com/denyafr14/narrative-radar" target="_blank" rel="noopener">Source on GitHub</a> ·
       Descriptive analytics only — not financial advice.</span>
     </footer>
   </main>

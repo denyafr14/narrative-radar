@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 ROUTES = {
     "/api/markets": lambda q: "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids="
         + urllib.parse.quote(q.get("ids", [""])[0][:4000])
-        + "&price_change_percentage=24h,7d,30d&sparkline=false&per_page=250",
+        + "&price_change_percentage=24h,7d,30d&sparkline=true&per_page=250",
     "/api/categories": lambda q: "https://api.coingecko.com/api/v3/coins/categories",
     "/api/global": lambda q: "https://api.coingecko.com/api/v3/global",
     "/api/solana-pools": lambda q: "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",

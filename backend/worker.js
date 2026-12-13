@@ -11,7 +11,7 @@ const ROUTES = {
   '/api/markets': (u, env) => {
     const ids = (u.searchParams.get('ids') || '').replace(/[^a-z0-9,-]/gi, '').slice(0, 4000);
     return `${cgBase(env)}/coins/markets?vs_currency=usd&ids=${ids}` +
-      '&price_change_percentage=24h,7d,30d&sparkline=false&per_page=250';
+      '&price_change_percentage=24h,7d,30d&sparkline=true&per_page=250';
   },
   '/api/categories': (u, env) => `${cgBase(env)}/coins/categories`,
   '/api/global': (u, env) => `${cgBase(env)}/global`,

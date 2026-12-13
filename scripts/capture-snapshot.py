@@ -118,7 +118,7 @@ def main():
     print("candidate ids:", len(ids))
     captured = datetime.datetime.now(datetime.timezone.utc).isoformat()
     url_markets = ("/coins/markets?vs_currency=usd&ids=" + ",".join(ids) +
-                   "&price_change_percentage=24h,7d,30d&sparkline=false&per_page=250")
+                   "&price_change_percentage=24h,7d,30d&sparkline=true&per_page=250")
     status, markets = get(url_markets)
     print("markets", status, len(markets) if markets else 0)
     if status != 200 or not markets: sys.exit("markets failed")
@@ -177,12 +177,20 @@ def main():
         if c["id"] in cat_ids:
             cat_out[c["id"]] = {k: c.get(k) for k in
                 ("id","name","market_cap","market_cap_change_24h","volume_24h","updated_at","top_3_coins_id")}
+    def downsample(xs, n=28):
+        xs = [x for x in (xs or []) if isinstance(x, (int, float))]
+        if len(xs) <= n: return xs
+        return [xs[round(i * (len(xs) - 1) / (n - 1))] for i in range(n)]
     assets = {}
     for cid, m in by_id.items():
         assets[cid] = {k: m.get(k) for k in
-            ("id","symbol","name","current_price","market_cap","market_cap_rank","total_volume",
+            ("id","symbol","name","image","current_price","market_cap","market_cap_rank","total_volume",
              "price_change_percentage_24h_in_currency","price_change_percentage_7d_in_currency",
              "price_change_percentage_30d_in_currency","ath_change_percentage","last_updated")}
+        # 7d sparkline downsampled to 28 points: narrative index is computed
+        # client-side as median of per-asset normalized series (see lib/scoring.js)
+        assets[cid]["sparkline_7d"] = [round(x, 10) for x in
+            downsample((m.get("sparkline_in_7d") or {}).get("price"))]
     g = (glob or {}).get("data", {})
     snapshot = {
       "captured_at": captured, "source": "CoinGecko public API (no key)",

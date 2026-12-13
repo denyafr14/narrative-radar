@@ -75,3 +75,33 @@ test('real taxonomy + snapshot validate and score', () => {
   assert.ok(scored.every(s => s.score !== null && s.coverage === 70));
   console.log('TOP:', scored.slice(0, 5).map(s => s.name + '=' + s.score.toFixed(1)).join(' | '));
 });
+
+test('downsample keeps endpoints and caps length', () => {
+  assert.deepStrictEqual(S.downsample([1, 2, 3], 28), [1, 2, 3]);
+  const d = S.downsample(Array.from({ length: 168 }, (_, i) => i), 28);
+  assert.strictEqual(d.length, 28); assert.strictEqual(d[0], 0); assert.strictEqual(d[27], 167);
+  assert.deepStrictEqual(S.downsample([1, null, 'x', 4], 28), [1, 4]);
+});
+test('sparklineIndex: median of normalized asset sparklines', () => {
+  const rows = [
+    { asset: { sparkline_in_7d: { price: [100, 110, 120] } } },   // +20%
+    { asset: { sparkline_7d: [50, 50, 50] } },                     // flat
+    { asset: { sparkline_in_7d: { price: [10, 5, 1] } } },        // -90% outlier
+    { asset: {} },                                                 // no sparkline
+  ];
+  const idx = S.sparklineIndex(rows, 3);
+  assert.strictEqual(idx.assets, 3);
+  assert.strictEqual(idx.points[0], 100);
+  assert.strictEqual(idx.points[2], 100); // median of 120/100/10
+  assert.strictEqual(idx.changePct, 0);
+  assert.strictEqual(S.sparklineIndex([{ asset: {} }]), null);
+  assert.strictEqual(S.sparklineIndex([]), null);
+});
+test('windowRanks: percentile + ordinal rank per window, nulls stay null', () => {
+  const mk = (slug, a, b, c) => ({ slug, aggregate: { median24h: a, median7d: b, median30d: c } });
+  const r = S.windowRanks([mk('x', 5, -1, 10), mk('y', 1, 3, null), mk('z', -2, 0, -5)]);
+  assert.strictEqual(r.x.h24.rank, 1); assert.strictEqual(r.x.h24.pct, 100);
+  assert.strictEqual(r.z.h24.rank, 3); assert.strictEqual(r.z.h24.pct, 0);
+  assert.strictEqual(r.y.d7.rank, 1);
+  assert.strictEqual(r.y.d30.rank, null); assert.strictEqual(r.y.d30.pct, null);
+});

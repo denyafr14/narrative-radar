@@ -28,3 +28,12 @@ Confidence is editorial metadata shown in Detail; it does not weight v1 scores.
 Rule-based (broad strength, volume-led narrow, broad advance, weakening,
 possible turn) with why-it-fired evidence and single-observation lifecycle
 label until history exists. Rotation = relative strength, never "capital flow".
+
+## Sparkline index (display only, added 2026-12-13 quality pass)
+
+Each discovery/detail card shows a 7d narrative index: every tracked asset's
+CoinGecko `sparkline_in_7d.price` series is resampled to 28 points, normalized
+to 100 at its first point, and the per-point **median** across the narrative's
+assets is drawn (median, so one outlier asset cannot dominate). The bundled
+snapshot stores the downsampled 28-point series per asset (`sparkline_7d`).
+The index is a visual aid only and is **not** an input to the nr-v1 score.

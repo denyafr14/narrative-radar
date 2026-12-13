@@ -22,3 +22,30 @@ Local build complete + verified. Deploy/submission await user decisions.
 ## Blockers / credentials required
 - Optional COINGECKO_API_KEY (server-side only) for higher rate limits.
 - Deploy target + public repo + demo video + submission: user.
+
+## Quality pass 2026-12-14 (user: improve web quality before submitting)
+- [x] Mobile sticky chip nav + active-section highlight (IntersectionObserver), skip link,
+      focus states, aria-live refresh status
+- [x] Hero with radar sweep (prefers-reduced-motion respected), data-generated takeaway,
+      ranked bars for all 12 narratives, KV data-status panel
+- [x] Discovery cards: rank, band pill, P/V/B mini bars, 7d median-index sparkline
+      (real CoinGecko sparkline_in_7d, median of normalized assets, display-only),
+      top contributor with logo, empty state with clear button, polished compare
+- [x] Detail: weighted component bars, breadth visual, KV metrics, sortable contributor
+      table with logos + heat cells + CoinGecko links, localStorage history chart
+- [x] Signals: severity chips, type filter with counts, evidence grid
+- [x] Rotation: per-window percentile heatmap + rank + rank-change arrows + legend
+- [x] Solana: pool age/FDV/GeckoTerminal links, asset logos + 30d
+- [x] Brief: formatted sections + copy-to-clipboard; Reports: 3-step UI, copy hash/memo,
+      verdict states
+- [x] Skeletons, refresh spinner/disabled, live-failure banner with retry, OG/Twitter
+      absolute meta + theme-color, footer repo link, contrast-raised muted text
+- [x] Snapshot refreshed 2026-12-13T20:42Z with image + downsampled sparkline_7d (85 KB);
+      GeckoTerminal snapshot fetch truncated again, prior pools retained + labelled
+- Tests: `node --test tests/scoring.test.js` -> 12 pass, 0 fail (3 new: downsample,
+  sparklineIndex, windowRanks).
+- Browser QA (nodriver): LIVE direct, 12 cards + 12 sparklines, 25/25 coin logos loaded,
+  search empty-state + clear OK, compare 2 narratives OK, signal filter OK, detail sort
+  by mcap OK, brief + report (64-char hash, copy buttons) OK, rotation 36 heat cells,
+  mobile 390px scrollWidth 390 (no overflow) with chip nav visible.
+- NOTE: demo video recorded before this pass no longer matches the UI — re-record before submitting.
