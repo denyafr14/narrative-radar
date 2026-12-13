@@ -128,6 +128,26 @@ def main():
     time.sleep(7)
     status, glob = get("/global")
     print("global", status)
+    time.sleep(7)
+    pools = None
+    try:
+        req = urllib.request.Request(
+            "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1", headers=UA)
+        with urllib.request.urlopen(req, timeout=30) as r:
+            gt = json.loads(r.read().decode())
+        pools = {"source": "GeckoTerminal public API",
+                 "captured_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+                 "pools": [{"name": p["attributes"].get("name"), "address": p["attributes"].get("address"),
+                            "reserve_in_usd": p["attributes"].get("reserve_in_usd"),
+                            "fdv_usd": p["attributes"].get("fdv_usd"),
+                            "pool_created_at": p["attributes"].get("pool_created_at"),
+                            "volume_usd_h24": (p["attributes"].get("volume_usd") or {}).get("h24"),
+                            "price_change_h24": (p["attributes"].get("price_change_percentage") or {}).get("h24"),
+                            "transactions_h24": (p["attributes"].get("transactions") or {}).get("h24")}
+                           for p in gt.get("data", [])[:10]]}
+        print("geckoterminal pools", len(pools["pools"]))
+    except Exception as e:
+        print("geckoterminal failed (snapshot pools omitted):", e)
 
     by_id = {m["id"]: m for m in markets}
     reviewed = captured[:10]
@@ -170,7 +190,7 @@ def main():
       "methodology_version": "nr-v1",
       "global": {k: g.get(k) for k in ("active_cryptocurrencies","markets","total_market_cap",
                  "total_volume","market_cap_percentage","market_cap_change_percentage_24h_usd","updated_at")},
-      "categories": cat_out, "assets": assets}
+      "categories": cat_out, "assets": assets, "solana_trending_pools": pools}
     tax_doc = {"version": "taxonomy-v1", "label": "Curated seed taxonomy — editorial classification, not objective fact",
                "reviewed_at": reviewed, "narratives": taxonomy, "excluded_candidates": excluded}
     with open(os.path.join(ROOT,"data","taxonomy.json"),"w") as f: json.dump(tax_doc,f,indent=1)

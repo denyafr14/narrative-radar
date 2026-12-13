@@ -1,6 +1,7 @@
 'use strict';
-/* NARRATIVE RADAR app. Data: live via proxy (same-origin /api/* or NR_CONFIG.apiBase)
-   with bundled snapshot fallback, always labelled. No fabricated values. */
+/* NARRATIVE RADAR app. Live chain: configured proxy (NR_CONFIG.apiBase, key
+   server-side) -> browser-direct public CoinGecko -> bundled snapshot.
+   Always labelled with the path that actually served data. No fabricated values. */
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = (x) => (typeof x === 'number' && isFinite(x)) ? x : null;
@@ -36,31 +37,59 @@ async function fetchJSON(url, ms = 12000) {
   try { const r = await fetch(url, { signal: c.signal }); if (!r.ok) throw new Error('HTTP ' + r.status);
     return await r.json(); } finally { clearTimeout(t); }
 }
+async function tryLive(kind, urls, ids) {
+  // Sequential (not parallel) to stay gentle on public rate limits.
+  const markets = await fetchJSON(urls.markets);
+  if (!Array.isArray(markets) || markets.length < ids.length * 0.8)
+    throw new Error('incomplete markets response');
+  const assets = {}; markets.forEach(m => assets[m.id] = m);
+  let global = null;
+  try { const glob = await fetchJSON(urls.global); global = glob.data || null; } catch {}
+  let pools = null;
+  try { const gt = await fetchJSON(urls.pools);
+    if (gt && gt.data) pools = { source: kind === 'live-proxy'
+        ? 'GeckoTerminal via proxy (live)' : 'GeckoTerminal public API, browser-direct (live)',
+      captured_at: new Date().toISOString(),
+      pools: gt.data.slice(0,10).map(p => ({ name: p.attributes.name, address: p.attributes.address,
+        reserve_in_usd: p.attributes.reserve_in_usd, fdv_usd: p.attributes.fdv_usd,
+        pool_created_at: p.attributes.pool_created_at,
+        volume_usd_h24: p.attributes.volume_usd?.h24,
+        price_change_h24: p.attributes.price_change_percentage?.h24,
+        transactions_h24: p.attributes.transactions?.h24 })) };
+  } catch { /* keep snapshot pools, labelled with their capture time */ }
+  return { assets, global, pools };
+}
 async function loadData(forceLive) {
   TAX = TAX || await fetchJSON('data/taxonomy.json');
   SNAP = SNAP || await fetchJSON('data/snapshot.json');
   const ids = [...new Set(TAX.narratives.flatMap(n => n.assets.map(a => a.coingecko_id)))];
   let assets = SNAP.assets, global = SNAP.global, categories = SNAP.categories,
       pools = SNAP.solana_trending_pools, mode = 'snapshot', observedAt = SNAP.captured_at, liveError = null;
+  // Live chain, best first: (1) configured proxy (Worker with server-side key,
+  // or local server.py on localhost), (2) browser-direct public CoinGecko
+  // (CORS verified 2026-12-13), (3) bundled snapshot. Labels say which served.
   if (forceLive || location.protocol.startsWith('http')) {
-    try {
-      const base = (window.NR_CONFIG && NR_CONFIG.apiBase) || '';
-      const [markets, glob] = await Promise.all([
-        fetchJSON(base + '/api/markets?ids=' + ids.join(',')),
-        fetchJSON(base + '/api/global')]);
-      if (!Array.isArray(markets) || markets.length < ids.length * 0.8) throw new Error('incomplete markets response');
-      assets = {}; markets.forEach(m => assets[m.id] = m);
-      global = glob.data || global; mode = 'live'; observedAt = new Date().toISOString();
-      try { const gt = await fetchJSON(base + '/api/solana-pools');
-        if (gt && gt.data) pools = { source: 'GeckoTerminal public API (live)', captured_at: observedAt,
-          pools: gt.data.slice(0,10).map(p => ({ name: p.attributes.name, address: p.attributes.address,
-            reserve_in_usd: p.attributes.reserve_in_usd, fdv_usd: p.attributes.fdv_usd,
-            pool_created_at: p.attributes.pool_created_at,
-            volume_usd_h24: p.attributes.volume_usd?.h24,
-            price_change_h24: p.attributes.price_change_percentage?.h24,
-            transactions_h24: p.attributes.transactions?.h24 })) };
-      } catch { /* keep snapshot pools, labelled with their capture time */ }
-    } catch (e) { liveError = e.message; }
+    const apiBase = (window.NR_CONFIG && NR_CONFIG.apiBase) || '';
+    const isLocal = ['localhost','127.0.0.1'].includes(location.hostname);
+    const attempts = [];
+    if (apiBase || isLocal) attempts.push(['live-proxy', {
+      markets: apiBase + '/api/markets?ids=' + ids.join(','),
+      global: apiBase + '/api/global', pools: apiBase + '/api/solana-pools' }]);
+    attempts.push(['live-direct', {
+      markets: 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids.join(',') +
+        '&price_change_percentage=24h,7d,30d&sparkline=false&per_page=250',
+      global: 'https://api.coingecko.com/api/v3/global',
+      pools: 'https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1' }]);
+    const errors = [];
+    for (const [kind, urls] of attempts) {
+      try {
+        const r = await tryLive(kind, urls, ids);
+        assets = r.assets; if (r.global) global = r.global; if (r.pools) pools = r.pools;
+        mode = kind; observedAt = new Date().toISOString(); liveError = null;
+        break;
+      } catch (e) { errors.push(kind + ': ' + e.message); }
+    }
+    if (mode === 'snapshot') liveError = errors.join('; ');
   }
   META = { mode, observedAt, global, categories, pools, liveError, assets };
   // score with prior browser history (excluding an identical-timestamp entry)
@@ -73,8 +102,9 @@ async function loadData(forceLive) {
 }
 function freshness() {
   const el = $('#freshness');
-  if (META.mode === 'live') { el.className = 'badge badge-live';
-    el.textContent = '● LIVE via proxy · ' + new Date(META.observedAt).toLocaleTimeString(); }
+  if (META.mode !== 'snapshot') { el.className = 'badge badge-live';
+    el.textContent = (META.mode === 'live-proxy' ? '● LIVE via proxy · ' : '● LIVE direct CoinGecko · ')
+      + new Date(META.observedAt).toLocaleTimeString(); }
   else { el.className = 'badge badge-warn';
     el.textContent = '◐ SNAPSHOT ' + timeAgo(META.observedAt) + ' · ' + META.observedAt.slice(0,16).replace('T',' ') + ' UTC (stale)'; }
 }
@@ -103,7 +133,7 @@ function renderOverview() {
   $('#dataStatus').innerHTML =
     `mode: ${META.mode}${META.liveError ? ' (live fetch failed: ' + esc(META.liveError) + ' — showing bundled snapshot)' : ''}<br>` +
     `observed_at: ${esc(META.observedAt)} (${timeAgo(META.observedAt)})<br>` +
-    `source: CoinGecko ${META.mode === 'live' ? 'via server proxy (key stays server-side)' : 'public API snapshot captured at build time'}<br>` +
+    `source: ${META.mode === 'live-proxy' ? 'CoinGecko via configured proxy (API key stays server-side)' : META.mode === 'live-direct' ? 'CoinGecko public API, browser-direct (no key; category aggregates from bundled snapshot)' : 'CoinGecko public API snapshot captured at build time'}<br>` +
     `methodology: nr-v1 · coverage per narrative shown on cards · browser-collected observations: ${META.history.length} (localStorage, this browser only)`;
 }
 function prevScore(slug) {

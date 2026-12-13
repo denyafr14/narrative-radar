@@ -1,31 +1,68 @@
-# SUBMISSION DRAFT — Analytics, Data & Media (NOT SUBMITTED)
-Status: draft prepared 2026-12-13. Nothing deployed, published, or submitted.
-Deadline: 15 Dec 2026 23:59 UTC. Decisions needed from owner: deploy target,
-public repo, demo video, final submit.
-## Project
-NARRATIVE RADAR — See the narrative before the market sees it.
-## What it does
-Scores 12 crypto narratives (72 verified CoinGecko assets) with explainable
-momentum (nr-v1: P/V/B/O/C, missing-factor renormalization + coverage),
-breadth and contributor analysis, rule-based early signals with
-why-it-fired evidence, relative-strength rotation map, Solana intelligence
-(taxonomy assets + GeckoTerminal trending pools), deterministic structured
-brief (AI provider not configured, labelled), and Solana Devnet report
-attestation (canonical JSON, SHA-256, Memo, verify-by-signature).
-## CoinGecko usage
-/coins/markets (24h/7d/30d), /coins/categories, /global, /search for ID
-verification. Public endpoints verified live; server-side proxy keeps any
-key off the client; bundled snapshot fallback with stale labelling.
-Attribution in UI footer + README.
-## Solana usage
-Memo attestation of report hash on Devnet, user-signed only; verification
-re-fetches the transaction and compares memo + recomputed hash.
-## Honest limitations
-O factor missing in v1 (coverage 70-80%); V is volume-intensity proxy;
-history is per-browser; no AI provider; wallet-sign path untested with a
-real wallet. See KNOWN_ISSUES.md.
-## Checklist before submit
-- [ ] Deploy static app (+ optional Worker proxy) and verify live URL
-- [ ] Public GitHub repo, no secrets (scan), README + screenshots
-- [ ] Demo video <=3 min (docs/demo-script.md), real data only
-- [ ] Re-check official rules/deadline; submit (owner only)
+# SUBMISSION PACKAGE — Analytics, Data & Media (NOT SUBMITTED)
+Status: prepared 2026-12-13. Live app + public repo deployed with owner go.
+Nothing has been submitted to Superteam Earn. Deadline 15 Dec 2026 23:59 UTC.
+Listing: https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/
+
+## Ready-to-paste fields
+**Project name:** NARRATIVE RADAR
+
+**One-line pitch:** See the narrative before the market sees it — an
+evidence-driven terminal that scores 12 crypto narratives from live
+CoinGecko data and proves its reports on Solana.
+
+**Live app:** https://denyafr14.github.io/narrative-radar/
+**Public repo:** https://github.com/denyafr14/narrative-radar
+**Demo video:** TODO (<=3 min, script in docs/demo-script.md)
+
+**Description:** Most dashboards rank tokens; Narrative Radar ranks
+narratives. It tracks 12 curated sectors (AI & Agents, DePIN, RWA, DeFi,
+Meme, Gaming, L1, L2, Infra/Oracles, Payments & Stablecoins, Privacy,
+Storage — 72 assets, every CoinGecko ID verified against live responses)
+and computes an explainable momentum score (nr-v1: performance, volume
+intensity, breadth, on-chain evidence, consistency; missing factors are
+excluded with weights renormalized and coverage shown, never zero-filled).
+Users see strongest/weakest narratives, breadth and contributors behind
+each score, rule-based early signals with why-it-fired evidence, a
+relative-strength rotation map, Solana DEX pool evidence, and a
+deterministic structured brief. Every metric is labelled with source,
+observation time and coverage; the UI states exactly which live path
+served the data (keyed proxy, browser-direct public API, or bundled
+snapshot with stale badge). Scores are ours, not CoinGecko fields, and are
+descriptive, not trading signals.
+
+**How CoinGecko data is used:** Core of the product. /coins/markets
+(24h/7d/30d) drives performance, volume and breadth for all 72 assets;
+ /coins/categories gives sector aggregates; /global gives market pulse;
+ /search verified taxonomy IDs at build time. Live chain: optional
+Cloudflare Worker proxy holding the Analyst key as a server-side secret
+(pro-api + x-cg-pro-api-key), then browser-direct public API, then a
+labelled real snapshot fallback. CoinGecko attributed in UI + README.
+No API key in repo or client.
+
+**How Solana is used:** Solana Intelligence (ecosystem assets + live
+GeckoTerminal Solana trending pools) and on-chain report attestation:
+canonical report JSON -> SHA-256 -> user-signed Solana Memo transaction
+on Devnet; verification re-fetches the tx and compares memo + recomputed
+hash. Wallet signing is user-only; no backend keys.
+
+**Built during the hackathon:** Entire project built 13 Dec 2026 from the
+owner's handoff kit, inside the 1-15 Dec window. Separate project from the
+team's Consumer-track entry (one project, one track).
+
+**Honest limitations:** On-chain factor O missing in v1 (coverage 70-80%);
+V is a volume-intensity proxy, not rolling acceleration; history is
+per-browser (localStorage); brief is deterministic (no AI provider,
+labelled); wallet-sign path untested with a real wallet (verify path is
+real); keyed Worker proxy code ready but not yet deployed, live site
+currently browser-direct + snapshot fallback, labelled. See KNOWN_ISSUES.md.
+
+## Listing requirements checklist (checked 2026-12-13)
+- [x] Live app/demo link (GitHub Pages, verified rendering)
+- [x] Public GitHub repo, README with setup + .env.example (no real keys),
+      "How CoinGecko data is used" + Solana sections, screenshots
+- [x] CoinGecko attribution in UI and README; scores labelled as ours
+- [x] Secret scan before publishing (gitleaks + manual grep)
+- [ ] Demo video <=3 min, public link (YouTube/Loom/X)
+- [ ] Build-in-public post on X tagging @coingecko_api and @superteam
+- [ ] Optional: deploy keyed Worker proxy + set NR_CONFIG.apiBase
+- [ ] Final submit on Superteam Earn (owner only, before 15 Dec 23:59 UTC)

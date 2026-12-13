@@ -1,0 +1,13 @@
+# NARRATIVE RADAR API proxy — Cloudflare Worker config.
+# No account ID and no secrets in this file. The CoinGecko key is set
+# separately as a Worker secret (see README "Optional: keyed proxy").
+name = "narrative-radar-api"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+# "pro" for an Analyst/Pro key (pro-api.coingecko.com + x-cg-pro-api-key),
+# "demo" for a demo key. Only takes effect when the secret below is set.
+COINGECKO_API_PLAN = "pro"
+ALLOWED_ORIGIN = "https://denyafr14.github.io"
