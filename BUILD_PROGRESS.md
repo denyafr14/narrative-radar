@@ -68,3 +68,17 @@ Local build complete + verified. Deploy/submission await user decisions.
 - Browser QA (Chrome DevTools): fonts loaded (Space Grotesk + Manrope check
   true), 12 cards + 12 gauges, LIVE badge, mobile 390px scrollWidth 390.
 - NOTE: demo video still records the old UI — re-record after design settles.
+
+## Clean pass (2026-12-14, user: too much unnecessary text)
+- [x] Visible words (rendered desktop, innerText): 3,057 -> 1,323 (-57%)
+- [x] Hero/section subs cut; ranked/strongest/weakest name+score; data status,
+      signal evidence, coverage, brief risks/limits, report how-it-works and
+      methodology collapsed into <details>; cards trimmed to gauge/band/sparkline/
+      P-V-B/one meta line/top contributor/coverage+missing chip
+- [x] Detail/rotation/solana tables trimmed; short nav, badge, buttons, footer
+- [x] Honesty labels kept visible: LIVE/snapshot+stale, coverage %, missing
+      factor, deterministic-no-AI chip, not-financial-advice footer
+- Tests: `node --test tests/scoring.test.js` -> 12 pass, 0 fail.
+- Browser QA (nodriver): LIVE badge, 12 cards + 12 gauges, brief/report/search
+  OK, mobile 390px scrollWidth 390.
+- NOTE: demo video still records the old UI — re-record after design settles.

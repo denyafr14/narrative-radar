@@ -25,7 +25,7 @@ function scoreGauge(s) {
       <circle class="g-track" cx="46" cy="46" r="${r}"/>
       <circle class="g-arc" cx="46" cy="46" r="${r}" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}"/>
     </svg>
-    <div class="gauge-num"><b class="${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</b><span>OF 100</span></div>
+    <div class="gauge-num"><b class="${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</b></div>
   </div>`;
 }
 const timeAgo = (iso) => { const s = (Date.now() - new Date(iso)) / 1000;
@@ -122,22 +122,20 @@ async function loadData(forceLive) {
 function freshness() {
   const el = $('#freshness');
   if (META.mode !== 'snapshot') { el.className = 'badge badge-live';
-    el.textContent = (META.mode === 'live-proxy' ? '● LIVE via proxy · updated ' : '● LIVE direct CoinGecko · updated ')
-      + timeAgo(META.observedAt); }
+    el.textContent = '● LIVE · CoinGecko'; }
   else { el.className = 'badge badge-warn';
-    el.textContent = '◐ SNAPSHOT ' + timeAgo(META.observedAt) + ' · ' + META.observedAt.slice(0,16).replace('T',' ') + ' UTC (stale)'; }
+    el.textContent = '◐ Snapshot · ' + timeAgo(META.observedAt) + ' · stale'; }
   const banner = $('#errorBanner');
   if (META.liveError) {
     banner.hidden = false;
-    banner.innerHTML = `Live fetch failed (${esc(META.liveError)}) — showing the bundled snapshot from ` +
-      `${esc(META.observedAt.slice(0,16).replace('T',' '))} UTC, labelled stale.` +
-      `<button class="btn btn-ghost btn-small" type="button" id="retryBtn">Retry live</button>`;
+    banner.innerHTML = `Live failed — snapshot (${timeAgo(META.observedAt)}, stale).` +
+      `<button class="btn btn-ghost btn-small" type="button" id="retryBtn">Retry</button>`;
     $('#retryBtn').onclick = refresh;
   } else banner.hidden = true;
 }
 function sparkSVG(s, w, h) {
   const idx = NRScoring.sparklineIndex(s.aggregate.rows, 28);
-  if (!idx) return '<p class="meta">7d sparkline unavailable for tracked assets.</p>';
+  if (!idx) return '<p class="meta">7d —</p>';
   const pts = idx.points, min = Math.min(...pts), max = Math.max(...pts), span = (max - min) || 1;
   const xy = pts.map((v, i) => [i / (pts.length - 1) * w, h - 4 - (v - min) / span * (h - 8)]);
   const line = xy.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
@@ -151,39 +149,32 @@ function sparkSVG(s, w, h) {
     </linearGradient></defs>
     <polygon class="area" fill="url(#${gid})" points="0,${h} ${line} ${w},${h}"/>
     <polyline stroke="${col}" points="${line}"/></svg>
-    <div class="meta">7d median index <span class="${pctCls(idx.changePct)}">${fmtPct(idx.changePct)}</span>
-    · ${idx.assets} assets · normalized to 100</div>`;
+    <div class="meta spark-cap">7d <span class="${pctCls(idx.changePct)}">${fmtPct(idx.changePct)}</span></div>`;
 }
 function rankList(el, rows) {
   el.innerHTML = rows.map(s => `<div class="score-row" style="justify-content:space-between;margin:4px 0">
-    <span><a href="#detail" data-detail="${s.slug}">${esc(s.name)}</a>
-    <span class="meta">breadth ${s.factors.B?.toFixed(0) ?? 'n/a'}% · coverage ${s.coverage.toFixed(0)}%</span></span>
+    <span><a href="#detail" data-detail="${s.slug}">${esc(s.name)}</a></span>
     <span class="score ${bandCls(s.band)}" style="font-size:21px">${s.score?.toFixed(1) ?? 'n/a'}</span></div>`).join('');
   el.querySelectorAll('[data-detail]').forEach(a => a.onclick = () => selectDetail(a.dataset.detail));
 }
 function renderOverview() {
   const g = META.global || {};
   const top = SCORED[0], bottom = SCORED[SCORED.length - 1];
-  const broad = [...SCORED].sort((a,b) => (b.factors.B ?? -1) - (a.factors.B ?? -1))[0];
   $('#takeaway').innerHTML = top && bottom
-    ? `Right now <span class="${bandCls(top.band)}">${esc(top.name)}</span> leads at <b>${top.score?.toFixed(1)}</b> ` +
-      `(${esc(top.band)}, breadth ${top.factors.B?.toFixed(0)}%), <span class="${bandCls(bottom.band)}">${esc(bottom.name)}</span> ` +
-      `trails at <b>${bottom.score?.toFixed(1)}</b>, and the broadest advance is ${esc(broad.name)} ` +
-      `(${broad.factors.B?.toFixed(0)}% of tracked assets rising in 24h).`
-    : 'No scored narratives in this observation.';
+    ? `<span class="${bandCls(top.band)}">${esc(top.name)}</span> leads at <b>${top.score?.toFixed(1)}</b>. ` +
+      `<span class="${bandCls(bottom.band)}">${esc(bottom.name)}</span> trails at <b>${bottom.score?.toFixed(1)}</b>.`
+    : '—';
   const mcapChg = g.market_cap_change_percentage_24h_usd;
   const cards = [
-    ['Total market cap', fmtUSD(g.total_market_cap?.usd),
-      `<span class="${pctCls(mcapChg)}">${fmtPct(mcapChg)}</span> in 24h`],
-    ['24h volume', fmtUSD(g.total_volume?.usd), 'all tracked markets'],
+    ['Market cap', fmtUSD(g.total_market_cap?.usd),
+      `<span class="${pctCls(mcapChg)}">${fmtPct(mcapChg)}</span> 24h`],
+    ['Volume 24h', fmtUSD(g.total_volume?.usd), ''],
     ['BTC dominance', num(g.market_cap_percentage?.btc) != null ? g.market_cap_percentage.btc.toFixed(1) + '%' : 'n/a',
       'ETH ' + (num(g.market_cap_percentage?.eth)?.toFixed(1) ?? 'n/a') + '%'],
-    ['Active cryptos', g.active_cryptocurrencies != null ? g.active_cryptocurrencies.toLocaleString('en-US') : 'n/a',
-      (g.markets ?? 'n/a') + ' markets'],
-    ['Narratives tracked', SCORED.length,
-      TAX.narratives.reduce((s,n)=>s+n.assets.length,0) + ' memberships · ' + Object.keys(META.assets).length + ' assets with data'],
-    ['Early signals', NRScoring.signals(SCORED, {history: META.prior}).length,
-      '<a href="#signals">rule-based, with evidence</a>'],
+    ['Active cryptos', g.active_cryptocurrencies != null ? g.active_cryptocurrencies.toLocaleString('en-US') : 'n/a', ''],
+    ['Narratives', SCORED.length, Object.keys(META.assets).length + ' assets'],
+    ['Signals', NRScoring.signals(SCORED, {history: META.prior}).length,
+      '<a href="#signals">View</a>'],
   ];
   $('#globalCards').innerHTML = cards.map(([l,v,s]) =>
     `<div class="card"><div class="label">${l}</div><div class="value">${v}</div><div class="meta">${s}</div></div>`).join('');
@@ -191,27 +182,19 @@ function renderOverview() {
     <button class="rank-row" type="button" data-detail="${s.slug}" aria-label="${esc(s.name)}, score ${s.score?.toFixed(1)}, ${esc(s.band)}">
       <span class="rank-bg ${fillCls(s.band)}" style="width:${s.score ?? 0}%"></span>
       <span class="rank-num">${String(i + 1).padStart(2,'0')}</span>
-      <span class="rank-main"><span class="rank-name">${esc(s.name)}
-        <span class="meta">· breadth ${s.factors.B?.toFixed(0) ?? 'n/a'}% · coverage ${s.coverage.toFixed(0)}%</span></span>
+      <span class="rank-main"><span class="rank-name">${esc(s.name)}</span>
         <span class="rank-track"><span class="rank-fill ${fillCls(s.band)}" style="display:block;width:${s.score ?? 0}%"></span></span></span>
       <span class="rank-score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span></button>`).join('');
   document.querySelectorAll('#rankBars [data-detail]').forEach(b =>
     b.onclick = () => { selectDetail(b.dataset.detail); location.hash = '#detail'; });
   rankList($('#strongest'), SCORED.slice(0, 3));
   rankList($('#weakest'), SCORED.slice(-3).reverse());
-  const modeLabel = META.mode === 'live-proxy' ? 'Live via configured proxy (API key stays server-side)'
-    : META.mode === 'live-direct' ? 'Live, browser-direct to CoinGecko public API (no key; category aggregates from bundled snapshot)'
-    : 'Bundled snapshot captured at build time (stale)';
-  const kv = (k, v) => `<div class="kv"><div class="k">${k}</div><div class="v" style="font-size:14.5px">${v}</div></div>`;
-  $('#dataStatus').innerHTML = `<div class="kv-grid" style="margin:0">
-    ${kv('Mode', esc(modeLabel))}
-    ${kv('Observed', esc(META.observedAt.slice(0,19).replace('T',' ')) + ' UTC · ' + timeAgo(META.observedAt))}
-    ${kv('Methodology', 'nr-v1 · taxonomy ' + esc(TAX.version))}
-    ${kv('Browser observations', META.history.length + ' stored locally (this browser only)')}
-    </div>
-    <p class="meta">Sources: CoinGecko /coins/markets (24h/7d/30d + 7d sparkline), /coins/categories, /global;
-    GeckoTerminal trending Solana pools. Missing factors are excluded and weights renormalized — coverage is
-    printed on every card. Nothing on this page is estimated to fill a gap.</p>`;
+  const cov = SCORED.length ? Math.round(SCORED.reduce((a,x)=>a+x.coverage,0)/SCORED.length) : 0;
+  const modeShort = META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live';
+  $('#dataStatus').innerHTML = `<details class="how data-strip"><summary>Data · ${modeShort} · CoinGecko · ${timeAgo(META.observedAt)} · ~${cov}% coverage</summary>
+    <p class="meta">Mode ${esc(META.mode)} · observed ${esc(META.observedAt.slice(0,19).replace('T',' '))} UTC ·
+    nr-v1 · taxonomy ${esc(TAX.version)} · ${META.history.length} local observations.<br>
+    CoinGecko markets/categories/global · GeckoTerminal pools. Missing factors excluded, never zero.</p></details>`;
 }
 
 function topContributor(s) {
@@ -235,33 +218,30 @@ function renderDiscovery() {
     volume: s => s.aggregate.volume24h ?? 0, breadth: s => s.factors.B ?? -1 }[sort];
   rows = sort === 'name' ? [...rows].sort((a,b) => a.name.localeCompare(b.name))
                          : [...rows].sort((a,b) => key(b) - key(a));
-  $('#discoveryCount').textContent = rows.length + ' of ' + SCORED.length + ' narratives' +
-    (compareSet.size ? ' · comparing ' + compareSet.size + ' (tick up to 3)' : ' · tick “compare” on up to 3');
+  $('#discoveryCount').textContent = rows.length + ' narratives' +
+    (compareSet.size ? ' · comparing ' + compareSet.size : '');
   $('#narrativeGrid').innerHTML = rows.length ? rows.map(s => {
     const prev = prevScore(s.slug), d = (prev != null && s.score != null) ? s.score - prev : null;
     const tc = topContributor(s);
     return `<article class="narr-card ${accentCls(s.band)}" data-slug="${s.slug}" data-rank="${rankOf[s.slug]}" tabindex="0" role="button"
       aria-label="${esc(s.name)}, rank ${rankOf[s.slug]}, score ${s.score?.toFixed(1)}, ${esc(s.band)}. Activate for detail.">
       <div class="card-head"><h3>${esc(s.name)}</h3><span class="card-rank">#${rankOf[s.slug]}</span></div>
-      <div class="meta">${s.aggregate.tracked} tracked assets · coverage ${s.coverage.toFixed(0)}% (${s.reliability})</div>
+
       <div class="gauge-wrap">${scoreGauge(s)}
         <div class="gauge-side"><span class="${bandBadge(s.band)}">${esc(s.band)}</span>
-        ${d != null ? `<span class="meta ${pctCls(d)}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)} vs prev obs</span>` : '<span class="meta">no prior obs</span>'}
-        <span class="meta">coverage ${s.coverage.toFixed(0)}% · ${s.reliability}</span></div></div>
+        ${d != null ? `<span class="meta ${pctCls(d)}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}</span>` : ''}</div></div>
       ${sparkSVG(s, 300, 44)}
-      <div class="mini-factors">${miniFactor('P perf', s.factors.P)}${miniFactor('V volume', s.factors.V)}${miniFactor('B breadth', s.factors.B)}</div>
-      <div class="meta">Breadth 24h <b>${s.factors.B?.toFixed(0) ?? 'n/a'}%</b> (${s.aggregate.rising24h}/${s.aggregate.valid24h} rising) ·
-      median 7d <span class="${pctCls(s.aggregate.median7d)}">${fmtPct(s.aggregate.median7d)}</span></div>
-      <div class="meta">Mkt cap ${fmtUSD(s.aggregate.marketCap)} · Vol 24h ${fmtUSD(s.aggregate.volume24h)}</div>
-      ${tc ? `<div class="meta top-contrib" style="margin-top:10px"><span>Top 7d</span> ${coinLogo(tc.asset)}
+      <div class="mini-factors">${miniFactor('P', s.factors.P)}${miniFactor('V', s.factors.V)}${miniFactor('B', s.factors.B)}</div>
+      <div class="meta">${fmtUSD(s.aggregate.marketCap)} · ${fmtUSD(s.aggregate.volume24h)} vol</div>
+      ${tc ? `<div class="meta top-contrib" style="margin-top:10px"><span>▲</span> ${coinLogo(tc.asset)}
         <b>${esc(tc.asset.name)}</b> <span class="${pctCls(tc.asset.price_change_percentage_7d_in_currency)}">${fmtPct(tc.asset.price_change_percentage_7d_in_currency)}</span></div>` : ''}
-      <div class="card-foot"><span class="meta">O/C ${s.missing.length ? 'missing: ' + s.missing.join(', ') : 'complete'}</span>
+      <div class="card-foot"><span class="meta">${s.aggregate.tracked} assets · ${s.coverage.toFixed(0)}% coverage${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span>
       <label class="compare-label"><input type="checkbox" data-compare="${s.slug}"
         ${compareSet.has(s.slug) ? 'checked' : ''} aria-label="Compare ${esc(s.name)}"> compare</label></div></article>`;
   }).join('') : `<div class="panel empty-state" style="grid-column:1/-1">
       <img src="public/icons/empty-state.svg" width="72" height="72" alt="">
-      <p class="sub">No narratives match that search/filter.</p>
-      <button class="btn btn-ghost" type="button" id="clearFilters">Clear search & filters</button></div>`;
+      <p class="sub">No matches.</p>
+      <button class="btn btn-ghost" type="button" id="clearFilters">Clear</button></div>`;
   const clear = $('#clearFilters');
   if (clear) clear.onclick = () => { $('#search').value = ''; $('#bandFilter').value = ''; renderDiscovery(); };
   document.querySelectorAll('.narr-card').forEach(c => {
@@ -271,7 +251,7 @@ function renderDiscovery() {
   });
   document.querySelectorAll('[data-compare]').forEach(cb => cb.onchange = () => {
     if (cb.checked && compareSet.size >= 3) { cb.checked = false;
-      $('#discoveryCount').textContent = 'Compare is limited to 3 narratives — untick one first.'; return; }
+      $('#discoveryCount').textContent = 'Max 3 to compare.'; return; }
     cb.checked ? compareSet.add(cb.dataset.compare) : compareSet.delete(cb.dataset.compare);
     renderCompare(); renderDiscoveryCountOnly();
   });
@@ -279,8 +259,8 @@ function renderDiscovery() {
 }
 function renderDiscoveryCountOnly() {
   const el = $('#discoveryCount');
-  el.textContent = el.textContent.replace(/ · comparing.*| · tick.*/, '') +
-    (compareSet.size ? ' · comparing ' + compareSet.size + ' (tick up to 3)' : ' · tick “compare” on up to 3');
+  el.textContent = el.textContent.replace(/ · comparing.*/, '') +
+    (compareSet.size ? ' · comparing ' + compareSet.size : '');
 }
 function renderCompare() {
   const rows = SCORED.filter(s => compareSet.has(s.slug));
@@ -292,13 +272,13 @@ function renderCompare() {
     line('Score', s => `<td><b class="${bandCls(s.band)}">${s.score?.toFixed(1)}</b> <span class="${bandBadge(s.band)}">${esc(s.band)}</span></td>`) +
     line('P / V / B', s => `<td>${[s.factors.P, s.factors.V, s.factors.B].map(x => x?.toFixed(0) ?? '—').join(' / ')}</td>`) +
     line('Coverage', s => `<td>${s.coverage.toFixed(0)}% (${s.reliability})</td>`) +
-    line('Breadth 24h', s => `<td>${s.factors.B?.toFixed(0) ?? 'n/a'}% (${s.aggregate.rising24h}/${s.aggregate.valid24h})</td>`) +
+    line('Breadth', s => `<td>${s.factors.B?.toFixed(0) ?? 'n/a'}% (${s.aggregate.rising24h}/${s.aggregate.valid24h})</td>`) +
     line('Median 24h', s => `<td>${heatCell(s.aggregate.median24h)}</td>`) +
     line('Median 7d', s => `<td>${heatCell(s.aggregate.median7d)}</td>`) +
     line('Median 30d', s => `<td>${heatCell(s.aggregate.median30d)}</td>`) +
-    line('Mkt cap', s => `<td>${fmtUSD(s.aggregate.marketCap)}</td>`) +
-    line('Vol 24h', s => `<td>${fmtUSD(s.aggregate.volume24h)}</td>`) +
-    line('Top 7d asset', s => { const tc = topContributor(s);
+    line('Market cap', s => `<td>${fmtUSD(s.aggregate.marketCap)}</td>`) +
+    line('Volume', s => `<td>${fmtUSD(s.aggregate.volume24h)}</td>`) +
+    line('Top 7d', s => { const tc = topContributor(s);
       return `<td>${tc ? esc(tc.asset.name) + ' ' + fmtPct(tc.asset.price_change_percentage_7d_in_currency) : 'n/a'}</td>`; }) +
     '</tbody></table>';
   $('#compareTable').querySelectorAll('[data-detail]').forEach(a =>
@@ -315,8 +295,7 @@ function factorBar(label, v, note) {
 function historyChart(slug) {
   const pts = (META.history || []).filter(o => o.scores[slug] != null)
     .map(o => ({ t: o.t, v: o.scores[slug] }));
-  if (pts.length < 2) return `<p class="meta">Score history needs ≥2 observations in this browser
-    (currently ${pts.length}). Refresh on a later visit and the line appears — no history is invented.</p>`;
+  if (pts.length < 2) return `<p class="meta">History builds over visits (${pts.length}/2).</p>`;
   const w = 640, h = 120, pad = 26;
   const vs = pts.map(p => p.v), min = Math.min(...vs, 0), max = Math.max(...vs, 100);
   const xy = pts.map((p, i) => [pad + i / (pts.length - 1) * (w - pad * 2),
@@ -327,7 +306,7 @@ function historyChart(slug) {
     ${xy.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2"><title>${esc(pts[i].t)} — ${pts[i].v.toFixed(1)}</title></circle>`).join('')}
     <text x="${pad}" y="${h - 2}" fill="var(--muted)" font-size="11">${esc(pts[0].t.slice(0,10))}</text>
     <text x="${w - pad}" y="${h - 2}" fill="var(--muted)" font-size="11" text-anchor="end">${esc(pts[pts.length-1].t.slice(0,10))} · ${vs[vs.length-1].toFixed(1)}</text></svg>
-    <p class="meta">${pts.length} browser-collected observations (localStorage, this browser only).</p>`;
+    <p class="meta">${pts.length} local observations.</p>`;
 }
 function renderDetail() {
   const s = SCORED.find(x => x.slug === $('#detailSelect').value) || SCORED[0];
@@ -345,41 +324,36 @@ function renderDetail() {
   <div class="panel">
     <div class="card-head"><h2 style="font-size:20px">${esc(s.name)}</h2>
       <span class="${bandBadge(s.band)}">${esc(s.band)}</span></div>
-    <p class="sub">${esc(n.description)} Curated seed taxonomy (editorial), reviewed ${esc(TAX.reviewed_at)}.</p>
+    <p class="sub">${esc(n.description)}</p>
     <div class="score-row"><span class="score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span>
-      <span class="meta">/ 100 · coverage <b>${s.coverage.toFixed(0)}%</b> (${s.reliability}) ·
-      available ${s.available.join(', ') || 'none'} · missing ${s.missing.join(', ') || 'none'} ·
-      methodology nr-v1 · observed ${timeAgo(META.observedAt)} (${META.mode})</span></div>
+      <span class="meta">/ 100 · ${s.coverage.toFixed(0)}% coverage${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span></div>
     ${sparkSVG(s, 640, 64)}
     <div class="kv-grid">
       ${kv('Median 24h', `<span class="${pctCls(s.aggregate.median24h)}">${fmtPct(s.aggregate.median24h)}</span>`)}
       ${kv('Median 7d', `<span class="${pctCls(s.aggregate.median7d)}">${fmtPct(s.aggregate.median7d)}</span>`)}
       ${kv('Median 30d', `<span class="${pctCls(s.aggregate.median30d)}">${fmtPct(s.aggregate.median30d)}</span>`)}
-      ${kv('Aggregate mkt cap', fmtUSD(s.aggregate.marketCap))}
-      ${kv('Volume 24h', fmtUSD(s.aggregate.volume24h))}
+      ${kv('Market cap', fmtUSD(s.aggregate.marketCap))}
+      ${kv('Volume', fmtUSD(s.aggregate.volume24h))}
       ${kv('Turnover', s.aggregate.turnover != null ? (s.aggregate.turnover*100).toFixed(2) + '%' : 'n/a')}
     </div>
-    <h3>Score components</h3>
-    ${factorBar('P performance · weight 25%', s.factors.P, 'Percentile of median 7d change (' + fmtPct(s.aggregate.median7d) + ') across the 12 narratives.')}
-    ${factorBar('V volume intensity · weight 25%', s.factors.V, 'Percentile of Σvol/Σmcap = ' + (s.aggregate.turnover != null ? (s.aggregate.turnover*100).toFixed(2) + '%' : 'n/a') + '. Proxy — no rolling baseline yet, not true acceleration.')}
-    ${factorBar('B breadth · weight 20%', s.factors.B, s.aggregate.rising24h + '/' + s.aggregate.valid24h + ' tracked assets rising in 24h; 7d breadth ' + (s.aggregate.breadth7d?.toFixed(0) ?? 'n/a') + '%.')}
+    <h3>Components</h3>
+    ${factorBar('P · 25%', s.factors.P, 'median 7d ' + fmtPct(s.aggregate.median7d))}
+    ${factorBar('V · 25%', s.factors.V, 'turnover ' + (s.aggregate.turnover != null ? (s.aggregate.turnover*100).toFixed(2) + '%' : 'n/a') + ' · proxy')}
+    ${factorBar('B · 20%', s.factors.B, s.aggregate.rising24h + '/' + s.aggregate.valid24h + ' rising 24h')}
     <div class="breadth-viz" role="img" aria-label="Breadth ${s.factors.B?.toFixed(0) ?? 'n/a'} percent rising">
       <i style="width:${s.factors.B ?? 0}%"></i></div>
-    <p class="meta">Green = share rising (24h). A high score on narrow breadth is concentration, not broad strength.</p>
-    ${factorBar('O on-chain · weight 20%', s.factors.O, 'No narrative-mapped on-chain evidence in v1 — excluded and weights renormalized, never counted as zero.')}
-    ${factorBar('C consistency · weight 10%', s.factors.C, (META.history.length >= 2 ? 'From ' + META.history.length + ' browser-collected observations.' : 'Needs ≥2 observations in this browser.'))}
-    <p class="meta">Coverage ${s.coverage.toFixed(0)}% = sum of available factor weights. Below 40% the score
-    would be shown unavailable instead of pretending precision.
-    ${cat ? `CoinGecko category “${esc(cat.name)}”: mkt cap ${fmtUSD(cat.market_cap)}, 24h ${fmtPct(cat.market_cap_change_24h)}, vol ${fmtUSD(cat.volume_24h)} (updated ${esc(cat.updated_at ?? 'n/a')}).`
-          : 'CoinGecko category aggregate unavailable in the captured snapshot — not estimated.'}</p>
-    <h3>Score history (this browser)</h3>${historyChart(s.slug)}
+    ${factorBar('O · 20%', s.factors.O, 'not mapped in v1')}
+    ${factorBar('C · 10%', s.factors.C, META.history.length + ' local observations')}
+    <details class="how"><summary>Coverage</summary>
+      <p class="meta">${s.coverage.toFixed(0)}% of factor weight available; missing excluded, renormalized.
+      &lt;40% → no score.${cat ? ` Category “${esc(cat.name)}”: ${fmtUSD(cat.market_cap)} · ${fmtPct(cat.market_cap_change_24h)} 24h.` : ''}</p></details>
+    <h3>History</h3>${historyChart(s.slug)}
   </div>
-  <div class="panel"><h2>Contributing assets</h2>
-    <p class="meta">Click a column to sort. Asset links open CoinGecko. Confidence/rationale are the curated-seed classification.</p>
+  <div class="panel"><h2>Assets</h2>
     <div class="tablewrap"><table>
     <thead><tr><th>Asset</th><th>Price</th><th>${sortBtn('24h','24h')}</th><th>${sortBtn('7d','7d')}</th>
-    <th>${sortBtn('30d','30d')}</th><th>${sortBtn('Mkt cap','mcap')}</th><th>${sortBtn('Vol 24h','volume')}</th>
-    <th>Confidence</th><th style="text-align:left">Why included</th></tr></thead><tbody>
+    <th>${sortBtn('30d','30d')}</th><th>${sortBtn('Market cap','mcap')}</th><th>${sortBtn('Volume','volume')}</th>
+    <th>Conf.</th></tr></thead><tbody>
     ${rows.map(({member, asset}) => `<tr>
       <td><span class="asset-cell">${coinLogo(asset, 24)}
         <span><a href="https://www.coingecko.com/en/coins/${esc(asset.id)}" target="_blank" rel="noopener">${esc(asset.name)}</a>
@@ -389,11 +363,9 @@ function renderDetail() {
       <td>${heatCell(asset.price_change_percentage_7d_in_currency)}</td>
       <td>${heatCell(asset.price_change_percentage_30d_in_currency)}</td>
       <td>${fmtUSD(asset.market_cap)}</td><td>${fmtUSD(asset.total_volume)}</td>
-      <td>${member.confidence} <span class="meta">(${esc(member.membership_type)})</span></td>
-      <td style="white-space:normal;text-align:left;min-width:190px" class="meta">${esc(member.rationale)}</td></tr>`).join('')}
+      <td title="${esc(member.rationale)}">${member.confidence}</td></tr>`).join('')}
     </tbody></table></div>
-    <p class="meta">Source: CoinGecko /coins/markets (${META.mode}, observed ${esc(META.observedAt)}).
-    Unique assets only — duplicate membership never inflates aggregates.</p></div>`;
+    <p class="meta">CoinGecko · ${META.mode === 'snapshot' ? 'snapshot, stale' : 'live'}</p></div>`;
   document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
     detailSort = b.dataset.sort; renderDetail(); });
 }
@@ -418,20 +390,19 @@ function renderSignals() {
     return `<div class="panel signal ${sevCls}">
       <div class="signal-head"><span class="signal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
       <div style="flex:1;min-width:0"><div class="card-head"><h2>${esc(sg.type)} — <a href="#detail" data-detail="${sg.slug}">${esc(sg.name)}</a></h2>
-      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${esc(sg.lifecycle)}</span></span></div></div></div>
-      <p><b>Why it fired:</b> ${esc(sg.why)}</p>
+      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${sg.lifecycle.startsWith('active') ? 'Active' : 'New'}</span></span></div></div></div>
+      <p>${esc(sg.why)}</p>
+      <details class="how"><summary>Evidence</summary>
       <div class="evidence-grid">
         ${ev('Score', (sg.score?.toFixed(1) ?? 'n/a') + ' · ' + esc(s?.band ?? ''))}
         ${ev('Coverage', sg.coverage.toFixed(0) + '%')}
-        ${ev('Breadth 24h', (s?.factors.B?.toFixed(0) ?? 'n/a') + '%')}
+        ${ev('Breadth', (s?.factors.B?.toFixed(0) ?? 'n/a') + '%')}
         ${ev('Median 7d', fmtPct(s?.aggregate.median7d))}
-        ${ev('Methodology', sg.methodology_version)}
-        ${ev('Observed', timeAgo(META.observedAt))}
       </div>
-      <p class="meta">Limitations: ${esc(sg.limitations)}</p></div>`;
+      <p class="meta">${esc(sg.limitations)}</p></details></div>`;
   }).join('')
     : '<div class="panel empty-state"><img src="public/icons/empty-state.svg" width="72" height="72" alt="">' +
-      '<p class="sub">No signals of this type fired on the current evidence. That is a result, not an error.</p></div>';
+      '<p class="sub">No signals.</p></div>';
   $('#signalList').querySelectorAll('[data-detail]').forEach(a =>
     a.onclick = () => selectDetail(a.dataset.detail));
 }
@@ -446,18 +417,14 @@ function renderRotation() {
                           : ` <span class="neg" title="rank fell vs previous window">▼${r.rank - prevRank}</span>`;
     return `<span class="heat" style="background:${bg}" title="median ${fmtPct(r.value)}">${r.pct.toFixed(0)} · #${r.rank}</span>${arrow}`;
   };
-  $('#rotationTable').innerHTML = `<table><thead><tr><th>Narrative</th><th>Score</th><th>Δ vs prev obs</th>
-    <th>24h percentile</th><th>7d percentile</th><th>30d percentile</th><th>Breadth 24h</th><th>Turnover</th></tr></thead><tbody>` +
+  $('#rotationTable').innerHTML = `<table><thead><tr><th>Narrative</th><th>Score</th>
+    <th>24h</th><th>7d</th><th>30d</th></tr></thead><tbody>` +
     SCORED.map(s => { const p = prevScore(s.slug), d = (p != null && s.score != null) ? s.score - p : null;
       const r = ranks[s.slug];
       return `<tr><td><a href="#detail" data-detail="${s.slug}">${esc(s.name)}</a></td>
-      <td><b class="${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</b> <span class="meta">${esc(s.band)}</span></td>
-      <td>${d == null ? '<span class="meta">no prior obs</span>' : `<span class="${pctCls(d)}">${d >= 0 ? '▲ +' : '▼ '}${d.toFixed(1)}</span>`}</td>
-      <td>${cell(r.h24, r.d7.rank)}</td><td>${cell(r.d7, r.d30.rank)}</td><td>${cell(r.d30, null)}</td>
-      <td>${s.factors.B?.toFixed(0) ?? 'n/a'}%</td>
-      <td>${s.aggregate.turnover != null ? (s.aggregate.turnover*100).toFixed(2) + '%' : 'n/a'}</td></tr>`; }).join('') +
-    `</tbody></table><p class="meta">Relative narrative strength only — percentile of median asset change across the 12 narratives.
-    Δ vs prev obs uses browser-collected observations (${META.history.length} stored locally); a first visit has no prior observation and none is invented.</p>`;
+      <td><b class="${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</b>${d == null ? '' : ` <span class="${pctCls(d)}">${d >= 0 ? '▲' : '▼'}${Math.abs(d).toFixed(1)}</span>`}</td>
+      <td>${cell(r.h24, r.d7.rank)}</td><td>${cell(r.d7, r.d30.rank)}</td><td>${cell(r.d30, null)}</td></tr>`; }).join('') +
+    `</tbody></table>`;
   $('#rotationTable').querySelectorAll('[data-detail]').forEach(a =>
     a.onclick = () => selectDetail(a.dataset.detail));
 }
@@ -467,35 +434,27 @@ function renderSolana() {
   const cat = META.categories?.['solana-ecosystem'];
   const pools = META.pools;
   $('#solanaBody').innerHTML = `
-  <div class="panel"><h2>Solana narrative assets (from taxonomy)</h2><div class="tablewrap"><table>
-    <thead><tr><th>Asset</th><th>Price</th><th>24h</th><th>7d</th><th>30d</th><th>Mkt cap</th><th>Vol 24h</th></tr></thead><tbody>
+  <div class="panel"><h2>Assets</h2><div class="tablewrap"><table>
+    <thead><tr><th>Asset</th><th>Price</th><th>24h</th><th>7d</th><th>Market cap</th></tr></thead><tbody>
     ${rows.map(a => `<tr><td><span class="asset-cell">${coinLogo(a, 24)}
       <span><a href="https://www.coingecko.com/en/coins/${esc(a.id)}" target="_blank" rel="noopener">${esc(a.name)}</a>
       <span class="meta">${esc(a.symbol.toUpperCase())}</span></span></span></td>
       <td>${fmtPrice(a.current_price)}</td>
       <td>${heatCell(a.price_change_percentage_24h_in_currency)}</td>
       <td>${heatCell(a.price_change_percentage_7d_in_currency)}</td>
-      <td>${heatCell(a.price_change_percentage_30d_in_currency)}</td>
-      <td>${fmtUSD(a.market_cap)}</td><td>${fmtUSD(a.total_volume)}</td></tr>`).join('')}
-    </tbody></table></div>
-    <p class="meta">CoinGecko “Solana Ecosystem” category aggregate: ${cat && cat.market_cap != null
-      ? fmtUSD(cat.market_cap) + ', 24h ' + fmtPct(cat.market_cap_change_24h)
-      : 'returned null aggregates in the captured categories response — shown as unavailable, not estimated'}.</p></div>
-  <div class="panel"><h2>Trending Solana DEX pools — GeckoTerminal</h2>
+      <td>${fmtUSD(a.market_cap)}</td></tr>`).join('')}
+    </tbody></table></div></div>
+  <div class="panel"><h2>Trending pools</h2>
     ${pools?.pools?.length ? `<div class="tablewrap"><table>
-      <thead><tr><th>Pool</th><th>Reserve (liquidity)</th><th>Vol 24h</th><th>Price Δ 24h</th>
-      <th>Txns 24h (buy/sell)</th><th>Age</th><th>FDV</th></tr></thead><tbody>
+      <thead><tr><th>Pool</th><th>Reserve</th><th>Volume 24h</th><th>Δ 24h</th><th>Age</th></tr></thead><tbody>
       ${pools.pools.map(p => `<tr><td>${p.address
           ? `<a href="https://www.geckoterminal.com/solana/pools/${esc(p.address)}" target="_blank" rel="noopener"><b>${esc(p.name)}</b></a>`
           : `<b>${esc(p.name)}</b>`}</td>
         <td>${fmtUSD(+p.reserve_in_usd)}</td><td>${fmtUSD(+p.volume_usd_h24)}</td>
         <td>${heatCell(+p.price_change_h24)}</td>
-        <td>${p.transactions_h24 ? p.transactions_h24.buys + ' / ' + p.transactions_h24.sells : 'n/a'}</td>
-        <td class="meta">${ageLabel(p.pool_created_at)}<br>${esc((p.pool_created_at || '').slice(0,10))}</td>
-        <td>${fmtUSD(+p.fdv_usd)}</td></tr>`).join('')}</tbody></table></div>
-      <p class="meta">Source: ${esc(pools.source)} · captured ${esc(pools.captured_at)} (${timeAgo(pools.captured_at)}).
-      Trending pools skew to new, thin-liquidity pairs — treat as attention evidence, not quality. Not mapped into narrative O factor in v1.</p>`
-    : '<p class="sub">Pool data unavailable in this snapshot.</p>'}</div>`;
+        <td class="meta">${ageLabel(p.pool_created_at)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="meta">GeckoTerminal · ${timeAgo(pools.captured_at)} · thin pools skew new</p>`
+    : '<p class="sub">Pools unavailable.</p>'}</div>`;
 }
 function buildBrief(slug) {
   const s = SCORED.find(x => x.slug === slug);
@@ -504,21 +463,19 @@ function buildBrief(slug) {
     (b.asset.price_change_percentage_7d_in_currency ?? -1e9) - (a.asset.price_change_percentage_7d_in_currency ?? -1e9));
   return {
     headline: `${s.name}: ${s.band} (${s.score?.toFixed(1) ?? 'n/a'}/100, coverage ${s.coverage.toFixed(0)}%)`,
-    executive_summary: `Median tracked asset moved ${fmtPct(s.aggregate.median24h)} in 24h and ${fmtPct(s.aggregate.median7d)} in 7d; ` +
-      `${s.aggregate.rising24h}/${s.aggregate.valid24h} assets are rising (breadth ${s.factors.B?.toFixed(0)}%). ` +
-      `Aggregate market cap ${fmtUSD(s.aggregate.marketCap)}, 24h volume ${fmtUSD(s.aggregate.volume24h)}.`,
+    executive_summary: `Median asset ${fmtPct(s.aggregate.median24h)} (24h), ${fmtPct(s.aggregate.median7d)} (7d). ` +
+      `${s.aggregate.rising24h}/${s.aggregate.valid24h} rising. Market cap ${fmtUSD(s.aggregate.marketCap)}.`,
     key_observations: [
-      `P (7d performance percentile) = ${s.factors.P?.toFixed(1) ?? 'missing'}; V (volume-intensity percentile) = ${s.factors.V?.toFixed(1) ?? 'missing'}; B (breadth) = ${s.factors.B?.toFixed(1) ?? 'missing'}.`,
-      `Strongest 7d contributor: ${top[0]?.asset.name} (${fmtPct(top[0]?.asset.price_change_percentage_7d_in_currency)}); weakest: ${top[top.length-1]?.asset.name} (${fmtPct(top[top.length-1]?.asset.price_change_percentage_7d_in_currency)}).`,
-      ...(sigs.length ? sigs.map(sg => `Signal: ${sg.type} — ${sg.why}`) : ['No early-signal rule fired for this narrative on current evidence.'])],
+      `P ${s.factors.P?.toFixed(0) ?? '—'} · V ${s.factors.V?.toFixed(0) ?? '—'} · B ${s.factors.B?.toFixed(0) ?? '—'}`,
+      `Top 7d: ${top[0]?.asset.name} ${fmtPct(top[0]?.asset.price_change_percentage_7d_in_currency)} · weakest: ${top[top.length-1]?.asset.name} ${fmtPct(top[top.length-1]?.asset.price_change_percentage_7d_in_currency)}`,
+      ...(sigs.length ? sigs.map(sg => `${sg.type} — ${sg.why}`) : ['No signal fired.'])],
     evidence: { score: s.score, band: s.band, factors: s.factors, coverage: s.coverage,
       median_24h: s.aggregate.median24h, median_7d: s.aggregate.median7d, median_30d: s.aggregate.median30d,
       market_cap: s.aggregate.marketCap, volume_24h: s.aggregate.volume24h, tracked_assets: s.aggregate.tracked },
-    risks: ['Relative-strength description only; not a prediction or trading recommendation.',
-      s.factors.B != null && s.factors.B < 50 ? 'Breadth below 50%: move is concentrated in a minority of tracked assets.' : 'Breadth is not the limiting factor in this observation.'],
-    limitations: [`Missing factors: ${s.missing.join(', ') || 'none'} (excluded + renormalized, coverage ${s.coverage.toFixed(0)}%).`,
-      'V is volume intensity, not acceleration vs a rolling baseline. O (on-chain) is not mapped per narrative in v1.',
-      'Taxonomy is a curated seed; membership is editorial.'],
+    risks: ['Descriptive only — not a prediction.',
+      ...(s.factors.B != null && s.factors.B < 50 ? ['Breadth <50%: concentrated move.'] : [])],
+    limitations: [`Missing: ${s.missing.join(', ') || 'none'} · coverage ${s.coverage.toFixed(0)}%.`,
+      'V is a proxy. Taxonomy is curated.'],
     sources: [`CoinGecko /coins/markets (${META.mode}, observed ${META.observedAt})`, 'Taxonomy taxonomy-v1 (curated seed)'],
     generated_at: new Date().toISOString(),
     generator: 'deterministic evidence summary — AI provider not configured, NOT AI-generated',
@@ -535,25 +492,25 @@ function renderBrief() {
   const b = buildBrief($('#briefSelect').value);
   currentBrief = b;
   $('#briefCopyBtn').disabled = false;
-  $('#briefCopyBtn').textContent = 'Copy brief';
+  $('#briefCopyBtn').textContent = 'Copy';
   const ev = b.evidence;
   const kv = (k, v) => `<div class="kv"><div class="k">${k}</div><div class="v" style="font-size:15px">${v}</div></div>`;
   $('#briefBody').innerHTML = `<div class="panel">
     <p class="brief-headline">${esc(b.headline)}</p>
-    <h3>Executive summary</h3><p>${esc(b.executive_summary)}</p>
-    <h3>Key observations</h3><ul>${b.key_observations.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <p>${esc(b.executive_summary)}</p>
+    <ul>${b.key_observations.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <h3>Evidence</h3><div class="evidence-grid">
       ${kv('Score', (ev.score?.toFixed(1) ?? 'n/a') + ' · ' + esc(ev.band))}
       ${kv('P / V / B', [ev.factors.P, ev.factors.V, ev.factors.B].map(x => x?.toFixed(0) ?? '—').join(' / '))}
       ${kv('Coverage', ev.coverage.toFixed(0) + '%')}
       ${kv('Median 24h / 7d / 30d', [ev.median_24h, ev.median_7d, ev.median_30d].map(fmtPct).join(' / '))}
-      ${kv('Mkt cap', fmtUSD(ev.market_cap))}${kv('Vol 24h', fmtUSD(ev.volume_24h))}
-      ${kv('Tracked assets', ev.tracked_assets)}
+      ${kv('Market cap', fmtUSD(ev.market_cap))}${kv('Volume', fmtUSD(ev.volume_24h))}
+      ${kv('Assets', ev.tracked_assets)}
     </div>
-    <h3>Risks</h3><ul>${b.risks.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-    <h3>Limitations</h3><ul>${b.limitations.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-    <p class="meta">Sources: ${b.sources.map(esc).join(' · ')} · generated ${esc(b.generated_at)} · ${esc(b.generator)}</p>
-    <details><summary>Structured JSON (kit AI schema fields)</summary><pre>${esc(JSON.stringify(b, null, 2))}</pre></details></div>`;
+    <details class="how"><summary>Risks & limits</summary>
+      <ul>${[...b.risks, ...b.limitations].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <p class="meta">CoinGecko · ${esc(b.generated_at.slice(0,16).replace('T',' '))} UTC · deterministic, no AI</p></details>
+    <details class="how"><summary>JSON</summary><pre>${esc(JSON.stringify(b, null, 2))}</pre></details></div>`;
 }
 async function copyText(text, btn, doneLabel) {
   try { await navigator.clipboard.writeText(text); }
@@ -594,20 +551,18 @@ async function generateReport() {
   $('#step1').classList.add('done');
   $('#reportBody').innerHTML = `
     <div class="kv-grid">
-      <div class="kv"><div class="k">Report ID</div><div class="v mono" style="font-size:14px">${esc(report.report_id)}</div></div>
+      <div class="kv"><div class="k">ID</div><div class="v mono" style="font-size:14px">${esc(report.report_id)}</div></div>
       <div class="kv"><div class="k">Observed</div><div class="v" style="font-size:14px">${esc(report.observed_at.slice(0,19).replace('T',' '))} UTC (${esc(report.data_mode)})</div></div>
-      <div class="kv"><div class="k">Narratives</div><div class="v" style="font-size:14px">${report.narratives.length} scored · ${report.signals.length} signals</div></div>
+      <div class="kv"><div class="k">Narratives</div><div class="v" style="font-size:14px">${report.narratives.length} · ${report.signals.length} signals</div></div>
     </div>
-    <p class="meta" style="margin-bottom:2px">SHA-256 of canonical payload</p>
+    <p class="meta" style="margin-bottom:2px">SHA-256</p>
     <div class="hash-row"><code>${hash}</code>
-      <button class="btn btn-ghost btn-small" type="button" id="copyHashBtn">Copy hash</button></div>
-    <p class="meta" style="margin-bottom:2px">Solana Memo to attest (Devnet)</p>
+      <button class="btn btn-ghost btn-small" type="button" id="copyHashBtn">Copy</button></div>
+    <p class="meta" style="margin-bottom:2px">Memo (Devnet)</p>
     <div class="hash-row"><code>${esc(currentReport.memo)}</code>
-      <button class="btn btn-ghost btn-small" type="button" id="copyMemoBtn">Copy memo</button></div>
-    <p class="meta">${hasWallet
-      ? 'Injected Solana wallet detected — signing is Devnet-only and only on your click (step 2).'
-      : 'No injected Solana wallet detected in this browser — copy the memo to attest manually, or open this page in a wallet browser. Nothing was signed.'}</p>
-    <details><summary>Canonical payload (${canonical.length} bytes)</summary><pre>${esc(canonical)}</pre></details>`;
+      <button class="btn btn-ghost btn-small" type="button" id="copyMemoBtn">Copy</button></div>
+    ${hasWallet ? '' : '<p class="meta">No wallet detected — copy the memo to attest manually.</p>'}
+    <details class="how"><summary>Payload</summary><pre>${esc(canonical)}</pre></details>`;
   $('#copyHashBtn').onclick = (e) => copyText(hash, e.currentTarget);
   $('#copyMemoBtn').onclick = (e) => copyText(currentReport.memo, e.currentTarget);
 }
@@ -643,52 +598,46 @@ async function signMemo() {
     const txBytes = buildMemoTx(publicKey.toString(), value.blockhash, currentReport.memo);
     if (typeof provider.signAndSendTransaction !== 'function')
       throw new Error('wallet does not expose signAndSendTransaction');
-    out.innerHTML = '<div class="verdict warn">Requesting wallet signature on Devnet… check your wallet.</div>';
+    out.innerHTML = '<div class="verdict warn">Check your wallet…</div>';
     let sig;
     try {
       const res = await provider.signAndSendTransaction(
         { serialize: () => txBytes, signatures: [] }, { preflightCommitment: 'confirmed' });
       sig = res.signature || res;
     } catch (e) {
-      throw new Error('wallet rejected or cannot sign a raw serialized transaction in this browser (' +
-        e.message + '). Memo to attest manually: ' + currentReport.memo);
+      throw new Error('wallet could not sign (' + e.message + '). Memo: ' + currentReport.memo);
     }
     $('#verifySig').value = sig;
     $('#step2').classList.add('done');
-    out.innerHTML = `<div class="verdict warn">Submitted on Devnet: <code>${esc(sig)}</code><br>
-      Submission alone is not verification — run step 3.</div>`;
+    out.innerHTML = `<div class="verdict warn">Submitted: <code>${esc(sig)}</code> — now verify (step 3).</div>`;
   } catch (e) { out.innerHTML = `<div class="verdict bad">Signing not completed: ${esc(e.message)}</div>`; }
 }
 async function verifySig() {
   const sig = $('#verifySig').value.trim(), out = $('#verifyBody');
-  if (!sig) { out.innerHTML = '<div class="verdict warn">Paste a Devnet signature first.</div>'; return; }
-  out.innerHTML = '<div class="verdict">Fetching transaction from Solana Devnet RPC…</div>';
+  if (!sig) { out.innerHTML = '<div class="verdict warn">Paste a signature first.</div>'; return; }
+  out.innerHTML = '<div class="verdict">Fetching…</div>';
   try {
     const tx = await rpc('getTransaction', [sig, { encoding: 'jsonParsed', maxSupportedTransactionVersion: 0, commitment: 'confirmed' }]);
-    if (!tx) { out.innerHTML = '<div class="verdict warn"><b>Not found</b> on Devnet — wrong cluster, not yet confirmed, or invalid signature.</div>'; return; }
+    if (!tx) { out.innerHTML = '<div class="verdict warn"><b>Not found</b> on Devnet.</div>'; return; }
     const logs = (tx.meta?.logMessages || []).join('\n');
     const ixs = tx.transaction.message.instructions || [];
     const memoIx = ixs.filter(ix => ix.program === 'spl-memo' ||
       ix.programId === 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr');
     const memoText = memoIx.map(ix => ix.parsed || '').join(' ') || logs;
     const m = memoText.match(/NARRATIVE_RADAR\|V1\|([^|\s"]+)\|([0-9a-f]{64})/);
-    if (!m) { out.innerHTML = `<div class="verdict bad">Transaction found on Devnet (slot ${tx.slot}) but no
-      NARRATIVE_RADAR memo in it. Status: <b>Invalid for this report</b>.</div>`; return; }
+    if (!m) { out.innerHTML = `<div class="verdict bad">No NARRATIVE_RADAR memo in this tx. <b>Invalid.</b></div>`; return; }
     const [, reportId, hash] = m;
     let cls = 'warn', verdict;
     if (currentReport) {
       const match = hash === currentReport.hash && reportId === currentReport.report.report_id;
       cls = match ? 'ok' : 'bad';
-      verdict = match
-        ? '<b>VERIFIED</b> — memo hash matches the report generated in this session (recomputed from its canonical payload).'
-        : '<b>Invalid for current report</b> — memo hash/report_id do not match the report generated in this session.';
+      verdict = match ? '<b>VERIFIED</b> — hash matches this report.'
+        : '<b>Invalid</b> — hash does not match this report.';
       if (match) $('#step3').classList.add('done');
-    } else verdict = 'Memo found. Generate the report in this session (step 1) to compare its recomputed hash — a memo alone is not yet verified against a payload.';
+    } else verdict = 'Memo found. Generate the report (step 1) to compare hashes.';
     out.innerHTML = `<div class="verdict ${cls}">${verdict}
       <div class="hash-row" style="margin-top:10px"><code>${esc(hash)}</code></div>
-      <span class="meta">report_id ${esc(reportId)} · slot ${tx.slot} ·
-      blockTime ${tx.blockTime ? new Date(tx.blockTime*1000).toISOString() : 'n/a'} ·
-      err ${tx.meta?.err ? esc(JSON.stringify(tx.meta.err)) : 'none'}</span></div>`;
+      <span class="meta">${esc(reportId)} · slot ${tx.slot}</span></div>`;
   } catch (e) { out.innerHTML = `<div class="verdict bad">Verification failed (RPC/network): ${esc(e.message)}</div>`; }
 }
 function renderAll() {
@@ -718,7 +667,7 @@ function initNavHighlight() {
 async function refresh() {
   const btn = $('#refreshBtn'), icon = btn.querySelector('.refresh-icon');
   btn.disabled = true; icon.classList.add('spinning');
-  $('#freshness').textContent = 'fetching live…';
+  $('#freshness').textContent = 'Loading…';
   try { await loadData(true); } finally { btn.disabled = false; icon.classList.remove('spinning'); }
 }
 async function init() {
@@ -729,9 +678,8 @@ async function init() {
     $('#detailSelect').innerHTML = opts; $('#briefSelect').innerHTML = opts;
     renderDetail();
   } catch (e) {
-    $('#freshness').textContent = 'data failed to load';
-    $('#dataStatus').innerHTML = '<p class="sub">Failed to load taxonomy/snapshot: ' + esc(e.message) +
-      ' — serve over http (python3 server.py), not file://.</p>';
+    $('#freshness').textContent = 'Load failed';
+    $('#dataStatus').innerHTML = '<p class="sub">Load failed: ' + esc(e.message) + '</p>';
   }
 }
 $('#refreshBtn').onclick = refresh;

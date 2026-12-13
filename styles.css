@@ -367,3 +367,35 @@ details{margin-top:12px}summary{cursor:pointer;color:var(--cyan);font-weight:700
   .card{padding:15px}.card .value{font-size:21px}.card:nth-child(1) .value{font-size:30px}
   .gauge{width:82px;height:82px;flex-basis:82px}.gauge svg{width:82px;height:82px}
 }
+
+/* ---------- clean pass: less text, more air ---------- */
+.panel-section{margin-bottom:72px}
+main{padding-top:34px}
+h1{margin-bottom:14px}
+.sub.small{font-size:13px;margin:-6px 0 16px}
+.hero{padding:40px 42px}
+.hero .sub{font-size:14px;letter-spacing:.02em}
+.takeaway{font-size:17px;padding:15px 18px}
+.cards{gap:16px;margin:20px 0}
+.grid2{gap:16px}
+.panel{padding:22px}
+details.how{margin-top:14px}
+details.how>summary{cursor:pointer;color:var(--sub);font-size:13px;font-weight:700;
+  list-style:none;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:4px 2px}
+details.how>summary::-webkit-details-marker{display:none}
+details.how>summary::before{content:"+";color:var(--cyan);font-family:var(--font-mono);font-size:15px}
+details.how[open]>summary::before{content:"–"}
+details.how>summary:hover{color:var(--text)}
+.data-strip{padding:2px 4px}
+.data-strip .meta{margin:4px 0 0;line-height:1.7}
+.spark-cap{margin-top:5px;font-family:var(--font-mono);font-size:11.5px}
+.narr-grid{gap:16px}
+.narr-card{padding:20px}
+.card-foot{margin-top:14px}
+.controls{margin:16px 0}
+.signal p{margin:8px 0 2px}
+.step{padding:22px}
+.steps{gap:16px}
+.footer{margin-top:8px}
+#method .panel{margin:0}
+@media(max-width:860px){.panel-section{margin-bottom:52px}.hero{padding:28px 22px}}
