@@ -16,6 +16,18 @@ const pctCls = (x) => num(x) == null ? '' : x >= 0 ? 'pos' : 'neg';
 const bandCls = (b) => /Strong|Exceptional/.test(b) ? 'band-strong' : b === 'Neutral' ? 'band-neutral' : 'band-weak';
 const fillCls = (b) => /Strong|Exceptional/.test(b) ? 'fill-strong' : b === 'Neutral' ? 'fill-neutral' : 'fill-weak';
 const bandBadge = (b) => 'badge badge-' + bandCls(b);
+const accentCls = (b) => 'accent-' + bandCls(b).replace('band-','');
+function scoreGauge(s) {
+  const v = s.score == null ? 0 : Math.max(0, Math.min(100, s.score));
+  const r = 38, c = 2 * Math.PI * r;
+  return `<div class="gauge" role="img" aria-label="Momentum score ${s.score?.toFixed(1) ?? 'unavailable'} of 100, ${esc(s.band)}">
+    <svg viewBox="0 0 92 92" aria-hidden="true">
+      <circle class="g-track" cx="46" cy="46" r="${r}"/>
+      <circle class="g-arc" cx="46" cy="46" r="${r}" stroke-dasharray="${(c * v / 100).toFixed(1)} ${c.toFixed(1)}"/>
+    </svg>
+    <div class="gauge-num"><b class="${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</b><span>OF 100</span></div>
+  </div>`;
+}
 const timeAgo = (iso) => { const s = (Date.now() - new Date(iso)) / 1000;
   return s < 120 ? 'just now' : s < 3600 ? Math.round(s/60) + ' min ago'
   : s < 86400 ? (s/3600).toFixed(1) + ' h ago' : (s/86400).toFixed(1) + ' days ago'; };
@@ -130,9 +142,14 @@ function sparkSVG(s, w, h) {
   const xy = pts.map((v, i) => [i / (pts.length - 1) * w, h - 4 - (v - min) / span * (h - 8)]);
   const line = xy.map(p => p.map(n => n.toFixed(1)).join(',')).join(' ');
   const col = idx.changePct >= 0 ? 'var(--pos)' : 'var(--neg)';
+  const gid = 'spark-' + s.slug;
   return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img"
     aria-label="7 day median index ${fmtPct(idx.changePct)}">
-    <polygon class="area" fill="${col}" points="0,${h} ${line} ${w},${h}"/>
+    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${col}" stop-opacity=".38"/>
+      <stop offset="100%" stop-color="${col}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <polygon class="area" fill="url(#${gid})" points="0,${h} ${line} ${w},${h}"/>
     <polyline stroke="${col}" points="${line}"/></svg>
     <div class="meta">7d median index <span class="${pctCls(idx.changePct)}">${fmtPct(idx.changePct)}</span>
     · ${idx.assets} assets · normalized to 100</div>`;
@@ -172,7 +189,8 @@ function renderOverview() {
     `<div class="card"><div class="label">${l}</div><div class="value">${v}</div><div class="meta">${s}</div></div>`).join('');
   $('#rankBars').innerHTML = SCORED.map((s, i) => `
     <button class="rank-row" type="button" data-detail="${s.slug}" aria-label="${esc(s.name)}, score ${s.score?.toFixed(1)}, ${esc(s.band)}">
-      <span class="rank-num">${i + 1}</span>
+      <span class="rank-bg ${fillCls(s.band)}" style="width:${s.score ?? 0}%"></span>
+      <span class="rank-num">${String(i + 1).padStart(2,'0')}</span>
       <span class="rank-main"><span class="rank-name">${esc(s.name)}
         <span class="meta">· breadth ${s.factors.B?.toFixed(0) ?? 'n/a'}% · coverage ${s.coverage.toFixed(0)}%</span></span>
         <span class="rank-track"><span class="rank-fill ${fillCls(s.band)}" style="display:block;width:${s.score ?? 0}%"></span></span></span>
@@ -222,19 +240,20 @@ function renderDiscovery() {
   $('#narrativeGrid').innerHTML = rows.length ? rows.map(s => {
     const prev = prevScore(s.slug), d = (prev != null && s.score != null) ? s.score - prev : null;
     const tc = topContributor(s);
-    return `<article class="narr-card" data-slug="${s.slug}" tabindex="0" role="button"
+    return `<article class="narr-card ${accentCls(s.band)}" data-slug="${s.slug}" data-rank="${rankOf[s.slug]}" tabindex="0" role="button"
       aria-label="${esc(s.name)}, rank ${rankOf[s.slug]}, score ${s.score?.toFixed(1)}, ${esc(s.band)}. Activate for detail.">
       <div class="card-head"><h3>${esc(s.name)}</h3><span class="card-rank">#${rankOf[s.slug]}</span></div>
       <div class="meta">${s.aggregate.tracked} tracked assets · coverage ${s.coverage.toFixed(0)}% (${s.reliability})</div>
-      <div class="score-row"><span class="score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span>
-      <span class="${bandBadge(s.band)}">${esc(s.band)}</span>
-      ${d != null ? `<span class="meta ${pctCls(d)}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)} vs prev obs</span>` : '<span class="meta">no prior obs</span>'}</div>
+      <div class="gauge-wrap">${scoreGauge(s)}
+        <div class="gauge-side"><span class="${bandBadge(s.band)}">${esc(s.band)}</span>
+        ${d != null ? `<span class="meta ${pctCls(d)}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)} vs prev obs</span>` : '<span class="meta">no prior obs</span>'}
+        <span class="meta">coverage ${s.coverage.toFixed(0)}% · ${s.reliability}</span></div></div>
       ${sparkSVG(s, 300, 44)}
       <div class="mini-factors">${miniFactor('P perf', s.factors.P)}${miniFactor('V volume', s.factors.V)}${miniFactor('B breadth', s.factors.B)}</div>
       <div class="meta">Breadth 24h <b>${s.factors.B?.toFixed(0) ?? 'n/a'}%</b> (${s.aggregate.rising24h}/${s.aggregate.valid24h} rising) ·
       median 7d <span class="${pctCls(s.aggregate.median7d)}">${fmtPct(s.aggregate.median7d)}</span></div>
       <div class="meta">Mkt cap ${fmtUSD(s.aggregate.marketCap)} · Vol 24h ${fmtUSD(s.aggregate.volume24h)}</div>
-      ${tc ? `<div class="meta top-contrib" style="margin-top:8px">Top 7d: ${coinLogo(tc.asset)}
+      ${tc ? `<div class="meta top-contrib" style="margin-top:10px"><span>Top 7d</span> ${coinLogo(tc.asset)}
         <b>${esc(tc.asset.name)}</b> <span class="${pctCls(tc.asset.price_change_percentage_7d_in_currency)}">${fmtPct(tc.asset.price_change_percentage_7d_in_currency)}</span></div>` : ''}
       <div class="card-foot"><span class="meta">O/C ${s.missing.length ? 'missing: ' + s.missing.join(', ') : 'complete'}</span>
       <label class="compare-label"><input type="checkbox" data-compare="${s.slug}"
@@ -397,8 +416,9 @@ function renderSignals() {
     const [sevCls, sevLabel] = SIGNAL_SEVERITY[sg.type] || ['', 'Signal'];
     const ev = (k, v) => `<div class="kv"><div class="k">${k}</div><div class="v" style="font-size:15px">${v}</div></div>`;
     return `<div class="panel signal ${sevCls}">
-      <div class="card-head"><h2>${esc(sg.type)} — <a href="#detail" data-detail="${sg.slug}">${esc(sg.name)}</a></h2>
-      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${esc(sg.lifecycle)}</span></span></div>
+      <div class="signal-head"><span class="signal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
+      <div style="flex:1;min-width:0"><div class="card-head"><h2>${esc(sg.type)} — <a href="#detail" data-detail="${sg.slug}">${esc(sg.name)}</a></h2>
+      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${esc(sg.lifecycle)}</span></span></div></div></div>
       <p><b>Why it fired:</b> ${esc(sg.why)}</p>
       <div class="evidence-grid">
         ${ev('Score', (sg.score?.toFixed(1) ?? 'n/a') + ' · ' + esc(s?.band ?? ''))}

@@ -19,32 +19,32 @@
 <meta name="twitter:image" content="https://denyafr14.github.io/narrative-radar/public/og/og-image.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip-link" href="#overview">Skip to content</a>
 <header class="topbar">
   <a class="brand" href="#overview" aria-label="NARRATIVE RADAR home"><img src="public/brand/radar-mark.svg" alt="" width="34" height="34">
-    <span>NARRATIVE <b>RADAR</b></span></a>
+    <span><span class="brand-name">NARRATIVE <b>RADAR</b></span><span class="brand-tag">Narrative intelligence terminal</span></span></a>
   <div class="top-actions">
     <span id="freshness" class="badge badge-warn" role="status" aria-live="polite">loading data…</span>
     <button id="refreshBtn" class="btn btn-ghost" type="button" aria-label="Refresh live data"><span class="refresh-icon" aria-hidden="true">↻</span> Refresh live</button>
   </div>
 </header>
 <nav class="mobilenav" aria-label="Sections">
-  <a href="#overview">Overview</a><a href="#discovery">Discovery</a><a href="#detail">Detail</a>
-  <a href="#signals">Signals</a><a href="#rotation">Rotation</a><a href="#solana">Solana</a>
-  <a href="#brief">Brief</a><a href="#reports">Reports</a><a href="#method">Method</a>
+  <a href="#overview"><span class="chip-num">01</span>Overview</a><a href="#discovery"><span class="chip-num">02</span>Discovery</a><a href="#detail"><span class="chip-num">03</span>Detail</a>
+  <a href="#signals"><span class="chip-num">04</span>Signals</a><a href="#rotation"><span class="chip-num">05</span>Rotation</a><a href="#solana"><span class="chip-num">06</span>Solana</a>
+  <a href="#brief"><span class="chip-num">07</span>Brief</a><a href="#reports"><span class="chip-num">08</span>Reports</a><a href="#method"><span class="chip-num">09</span>Method</a>
 </nav>
 <div class="layout">
   <nav class="sidenav" aria-label="Sections">
-    <a href="#overview">Overview</a><a href="#discovery">Narrative Discovery</a>
-    <a href="#detail">Narrative Detail</a><a href="#signals">Early Signals</a>
-    <a href="#rotation">Rotation Map</a><a href="#solana">Solana Intelligence</a>
-    <a href="#brief">Structured Brief</a><a href="#reports">On-chain Reports</a>
-    <a href="#method">Methodology</a>
-    <div class="sidenav-note">Descriptive analytics.<br>Not financial advice.</div>
+    <a href="#overview"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12 18.5 5.5"/><circle cx="16.5" cy="9" r="1" fill="currentColor"/></svg>Overview</a><a href="#discovery"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Narrative Discovery</a>
+    <a href="#detail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M21 20H3"/></svg>Narrative Detail</a><a href="#signals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>Early Signals</a>
+    <a href="#rotation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v4h-4"/></svg>Rotation Map</a><a href="#solana"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h13l-2.5 3.5H3.5L6 5z"/><path d="M6 10.5h13L16.5 14H3.5L6 10.5z"/><path d="M6 16h13l-2.5 3.5H3.5L6 16z"/></svg>Solana Intelligence</a>
+    <a href="#brief"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h9L19 6.5v15H6z"/><path d="M14.5 2.5v4.5H19"/><path d="M9 12h7M9 16h7"/></svg>Structured Brief</a><a href="#reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 5.5v5c0 4.6 3 8.4 7 10 4-1.6 7-5.4 7-10v-5L12 3z"/><path d="m9 11.5 2.2 2.2L15.5 9.4"/></svg>On-chain Reports</a>
+    <a href="#method"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2.5H6.5A2.5 2.5 0 0 0 4 5v14.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Methodology</a>
+    <div class="sidenav-note">Evidence first.<br>Descriptive analytics —<br>not financial advice.</div>
   </nav>
   <main id="main">
     <div id="errorBanner" class="error-banner" role="alert" hidden></div>
@@ -68,8 +68,8 @@
           </svg>
         </div>
         <div class="hero-text">
-          <p class="eyebrow">Crypto narrative intelligence · methodology nr-v1</p>
-          <h1 id="overview-h">See the narrative before the market sees it.</h1>
+          <p class="eyebrow"><span class="sec-num">01</span> Overview · methodology nr-v1</p>
+          <h1 id="overview-h">See the <span class="grad">narrative</span> before the market sees it.</h1>
           <p class="sub">Momentum scores for 12 crypto narratives from live CoinGecko data — every score
           broken into its evidence, missing factors labelled, never invented.</p>
           <p id="takeaway" class="takeaway" aria-live="polite">Reading the market…</p>
@@ -81,14 +81,15 @@
           <p class="meta">Score 0–100 (nr-v1). Click a row for detail. Coverage is printed — missing
           factors are excluded and weights renormalized, never zero-filled.</p></div>
         <div>
-          <div class="panel"><h2>Strongest</h2><div id="strongest"></div></div>
-          <div class="panel"><h2>Weakest</h2><div id="weakest"></div></div>
+          <div class="panel panel-accent-pos"><h2>Strongest</h2><div id="strongest"></div></div>
+          <div class="panel panel-accent-neg"><h2>Weakest</h2><div id="weakest"></div></div>
         </div>
       </div>
       <div class="panel"><h2>Data status</h2><div id="dataStatus"></div></div>
     </section>
 
     <section id="discovery" class="panel-section" aria-labelledby="discovery-h">
+      <p class="eyebrow"><span class="sec-num">02</span> Discovery</p>
       <h1 id="discovery-h">Narrative Discovery</h1>
       <p class="sub">Search, filter, sort and compare. Taxonomy is a curated seed (editorial);
       asset IDs verified against CoinGecko. Sparklines are the 7d median index of tracked assets.</p>
@@ -110,6 +111,7 @@
     </section>
 
     <section id="detail" class="panel-section" aria-labelledby="detail-h">
+      <p class="eyebrow"><span class="sec-num">03</span> Detail</p>
       <h1 id="detail-h">Narrative Detail</h1>
       <div class="controls"><label class="meta" for="detailSelect">Narrative</label>
         <select id="detailSelect" aria-label="Select narrative"></select></div>
@@ -117,6 +119,7 @@
     </section>
 
     <section id="signals" class="panel-section" aria-labelledby="signals-h">
+      <p class="eyebrow"><span class="sec-num">04</span> Signals</p>
       <h1 id="signals-h">Early Signals</h1>
       <p class="sub">Rule-based detections from the current evidence. Each signal states why it fired
       and its limitations; persistence needs repeated observations.</p>
@@ -125,6 +128,7 @@
     </section>
 
     <section id="rotation" class="panel-section" aria-labelledby="rotation-h">
+      <p class="eyebrow"><span class="sec-num">05</span> Rotation</p>
       <h1 id="rotation-h">Rotation Map — relative narrative strength</h1>
       <p class="sub">Percentile rank of median asset change per window (100 = strongest of the 12).
       Market-cap/volume changes alone do <b>not</b> prove capital moved between sectors,
@@ -135,6 +139,7 @@
     </section>
 
     <section id="solana" class="panel-section" aria-labelledby="solana-h">
+      <p class="eyebrow"><span class="sec-num">06</span> Solana</p>
       <h1 id="solana-h">Solana Intelligence</h1>
       <p class="sub">Solana-ecosystem assets from the taxonomy plus trending DEX pools from GeckoTerminal —
       attention evidence, not quality endorsement.</p>
@@ -142,6 +147,7 @@
     </section>
 
     <section id="brief" class="panel-section" aria-labelledby="brief-h">
+      <p class="eyebrow"><span class="sec-num">07</span> Brief</p>
       <h1 id="brief-h">Structured Brief</h1>
       <p class="sub"><span class="badge badge-warn">AI provider not configured</span>
       Generated deterministically from the structured evidence — <b>not</b> AI-generated, invents no numbers.</p>
@@ -154,6 +160,7 @@
     </section>
 
     <section id="reports" class="panel-section" aria-labelledby="reports-h">
+      <p class="eyebrow"><span class="sec-num">08</span> Reports</p>
       <h1 id="reports-h">On-chain Reports — Solana attestation</h1>
       <p class="sub">Prove a report existed in this exact form: canonical JSON → SHA-256 → compact Memo
       <code>NARRATIVE_RADAR|V1|REPORT_ID|HASH</code> on Solana Devnet. Signing happens only in your
@@ -180,6 +187,7 @@
     </section>
 
     <section id="method" class="panel-section" aria-labelledby="method-h">
+      <p class="eyebrow"><span class="sec-num">09</span> Methodology</p>
       <h1 id="method-h">Methodology (nr-v1)</h1>
       <div class="panel small">
         <p><code>S = 0.25P + 0.25V + 0.20B + 0.20O + 0.10C</code></p>

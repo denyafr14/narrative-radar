@@ -79,4 +79,4 @@ engine (`lib/scoring.js`, browser + Node) + optional Cloudflare Worker
 proxy (`backend/worker.js`, whitelisted routes, cache, rate limit,
 `/api/health`). Deviation from the handoff kit's Next.js/Supabase/Netlify
 stack is recorded honestly in `PROJECT_AUDIT.md`.
-Methodology: `docs/scoring-methodology.md`. Limitations: `KNOWN_ISSUES.md`.
+Methodology: `docs/scoring-methodology.md`. Design references (template inspiration + licenses): `docs/DESIGN_REFERENCES.md`. Limitations: `KNOWN_ISSUES.md`.

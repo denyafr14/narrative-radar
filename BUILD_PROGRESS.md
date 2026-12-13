@@ -49,3 +49,22 @@ Local build complete + verified. Deploy/submission await user decisions.
   by mcap OK, brief + report (64-char hash, copy buttons) OK, rotation 36 heat cells,
   mobile 390px scrollWidth 390 (no overflow) with chip nav visible.
 - NOTE: demo video recorded before this pass no longer matches the UI — re-record before submitting.
+
+## Design pass v2 (2026-12-14, user: fonts/boxes must not look generic)
+- [x] Template references studied on GitHub, licenses verified, inspiration-only
+      (no copied code): docs/DESIGN_REFERENCES.md (shadcn-admin MIT, Tremor
+      Apache-2.0, Tremor Blocks MIT, Gentelella MIT, apple-bento-grid MIT)
+- [x] Typography: Space Grotesk display/numbers, Manrope body, JetBrains Mono
+      eyebrows/labels; numbered section eyebrows 01-09; tabular numerals
+- [x] Surfaces: blueprint grid + radial glows, gradient-border layered cards,
+      inner highlight, deep shadow, 18px radius, hover lift/band glow
+- [x] Bento overview (varied tile spans, per-tile accents), Tremor-style bar
+      list for ranked narratives, strongest/weakest accent tiles
+- [x] Narrative cards: SVG score-ring gauge, band accent edge, ghost rank
+      watermark, gradient sparkline fill, boxed top-contributor row
+- [x] Icon sidenav + active gradient pill, glass topbar, numbered mobile chips,
+      signal icon chips, gradient buttons, input focus-ring glow
+- Tests: `node --test tests/scoring.test.js` -> 12 pass, 0 fail.
+- Browser QA (Chrome DevTools): fonts loaded (Space Grotesk + Manrope check
+  true), 12 cards + 12 gauges, LIVE badge, mobile 390px scrollWidth 390.
+- NOTE: demo video still records the old UI — re-record after design settles.
