@@ -1,6 +1,7 @@
 # SUBMISSION PACKAGE — Analytics, Data & Media (NOT SUBMITTED)
-Status: prepared 2026-12-13. Live app + public repo deployed with owner go.
+Status: prepared 2026-12-13, finalized 2026-12-14. Live app + public repo deployed with owner go.
 Nothing has been submitted to Superteam Earn. Deadline 15 Dec 2026 23:59 UTC.
+X thread posted by owner 2026-12-14: https://x.com/bapaknyalord/status/2132397538020049229
 Listing: https://superteam.fun/earn/listing/long-tail-analytics-data-and-media-with-coingecko-data/
 
 ## Ready-to-paste fields
@@ -12,7 +13,7 @@ CoinGecko data and proves its reports on Solana.
 
 **Live app:** https://denyafr14.github.io/narrative-radar/
 **Public repo:** https://github.com/denyafr14/narrative-radar
-**Demo video:** TODO (<=3 min, script in docs/demo-script.md)
+**Demo video:** https://x.com/bapaknyalord/status/2132397538020049229 (2:10, 1600x900, recorded 2026-12-14 from live UI, LIVE CoinGecko badge; attached to tweet 1 of the build-in-public thread, posted 2026-12-14)
 
 **Description:** Most dashboards rank tokens; Narrative Radar ranks
 narratives. It tracks 12 curated sectors (AI & Agents, DePIN, RWA, DeFi,
@@ -51,6 +52,8 @@ hash. Wallet signing is user-only; no backend keys.
 owner's handoff kit, inside the 1-15 Dec window. Separate project from the
 team's Consumer-track entry (one project, one track).
 
+**Team on X:** @bapaknyalord
+
 **Honest limitations:** On-chain factor O unavailable (coverage 70-80%);
 V is a volume-intensity proxy, not rolling acceleration; shared history
 starts at first scheduled snapshot (no backfill), localStorage fallback; brief is deterministic (no AI provider,
@@ -58,13 +61,14 @@ labelled); wallet-sign path untested with a real wallet (verify path is
 real); keyed Worker proxy code ready but not yet deployed, live site
 currently browser-direct + snapshot fallback, labelled. See KNOWN_ISSUES.md.
 
-## Listing requirements checklist (checked 2026-12-13)
+## Listing requirements checklist (checked 2026-12-13, rechecked 2026-12-14 against live listing)
 - [x] Live app/demo link (GitHub Pages, verified rendering)
 - [x] Public GitHub repo, README with setup + .env.example (no real keys),
       "How CoinGecko data is used" + Solana sections, screenshots
 - [x] CoinGecko attribution in UI and README; scores labelled as ours
 - [x] Secret scan before publishing (gitleaks + manual grep)
-- [ ] Demo video <=3 min, public link (YouTube/Loom/X)
-- [ ] Build-in-public post on X tagging @coingecko_api and @superteam
+- [x] Demo video recorded <=3 min (2:10 final cut)
+- [x] Demo video public link (X, posted 2026-12-14: https://x.com/bapaknyalord/status/2132397538020049229)
+- [x] Build-in-public post on X tagging @coingecko_api and @superteam (same thread)
 - [ ] Optional: deploy keyed Worker proxy + set NR_CONFIG.apiBase
 - [ ] Final submit on Superteam Earn (owner only, before 15 Dec 23:59 UTC)
