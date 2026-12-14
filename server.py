@@ -14,6 +14,8 @@ ROUTES = {
     "/api/categories": lambda q: "https://api.coingecko.com/api/v3/coins/categories",
     "/api/global": lambda q: "https://api.coingecko.com/api/v3/global",
     "/api/solana-pools": lambda q: "https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1",
+    "/api/defillama-chains": lambda q: "https://api.llama.fi/v2/chains",
+    "/api/fear-greed": lambda q: "https://api.alternative.me/fng/?limit=1",
 }
 
 class H(http.server.SimpleHTTPRequestHandler):
@@ -25,8 +27,9 @@ class H(http.server.SimpleHTTPRequestHandler):
             q = urllib.parse.parse_qs(u.query)
             headers = {"Accept": "application/json", "User-Agent": "NarrativeRadar/0.1"}
             key = os.environ.get("COINGECKO_API_KEY")
-            if key:
-                headers["x-cg-demo-api-key"] = key
+            if key and u.path in ("/api/markets", "/api/categories", "/api/global"):
+                headers["x-cg-demo-api-key" if os.environ.get("COINGECKO_API_PLAN") == "demo"
+                        else "x-cg-pro-api-key"] = key
             try:
                 req = urllib.request.Request(ROUTES[u.path](q), headers=headers)
                 with urllib.request.urlopen(req, timeout=25) as r:

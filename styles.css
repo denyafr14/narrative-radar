@@ -399,3 +399,15 @@ details.how>summary:hover{color:var(--text)}
 .footer{margin-top:8px}
 #method .panel{margin:0}
 @media(max-width:860px){.panel-section{margin-bottom:52px}.hero{padding:28px 22px}}
+
+/* nr-v2 additions */
+.big-chart{width:100%;height:auto;display:block;margin:6px 0 2px}
+.chart-label{fill:var(--muted);font-size:11px;font-family:"JetBrains Mono",monospace}
+.chart-base{stroke:var(--border);stroke-dasharray:4 4}
+.why-grid{gap:18px;margin:10px 0}
+.why-grid h3{margin:0 0 6px;font-size:14px}
+ul.tight{margin:0;padding-left:18px;color:var(--sub);font-size:13.5px}
+ul.tight li{margin:2px 0}
+.chip[aria-disabled="true"]{opacity:.55;cursor:default}
+.controls select{max-width:100%}
+@media(max-width:640px){.why-grid{grid-template-columns:1fr}.controls select{flex:1 1 42%}}

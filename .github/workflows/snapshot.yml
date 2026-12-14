@@ -1,0 +1,35 @@
+name: Snapshot history
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: snapshot-history
+  cancel-in-progress: false
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      # Capture fails (e.g. CoinGecko 429 -> exit 2) => job fails, no commit.
+      - name: Capture real snapshot
+        run: python3 scripts/capture-snapshot.py
+      - name: Append history observation
+        run: node scripts/append-history.mjs
+      - name: Commit if changed
+        run: |
+          git config user.name "narrative-radar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/snapshot.json data/taxonomy.json data/history.jsonl
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Snapshot + history observation $(date -u +%FT%TZ)"
+            git push
+          fi

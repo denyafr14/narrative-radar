@@ -6,6 +6,7 @@
 <title>NARRATIVE RADAR — See the narrative before the market sees it</title>
 <meta name="description" content="Evidence-driven crypto narrative intelligence: explainable momentum scores for 12 narratives from live CoinGecko data, breadth, early signals, Solana DEX evidence and on-chain report attestation.">
 <meta name="theme-color" content="#080B12">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://coin-images.coingecko.com; connect-src 'self' https://api.coingecko.com https://api.geckoterminal.com https://api.llama.fi https://api.alternative.me https://api.devnet.solana.com https://*.workers.dev; base-uri 'self'; form-action 'none'">
 <link rel="icon" href="public/brand/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://denyafr14.github.io/narrative-radar/">
 <meta property="og:type" content="website">
@@ -77,8 +78,8 @@
       <div class="grid2">
         <div class="panel"><h2>Ranked</h2><div id="rankBars"></div></div>
         <div>
-          <div class="panel panel-accent-pos"><h2>Strongest</h2><div id="strongest"></div></div>
-          <div class="panel panel-accent-neg"><h2>Weakest</h2><div id="weakest"></div></div>
+          <div class="panel panel-accent-pos"><h2>Emerging</h2><div id="emerging"></div></div>
+          <div class="panel panel-accent-neg"><h2>Weakening</h2><div id="weakening"></div></div>
         </div>
       </div>
       <div id="dataStatus"></div>
@@ -93,8 +94,24 @@
           <option value="">All bands</option><option>Very Weak</option><option>Weak</option>
           <option>Neutral</option><option>Strong</option><option>Very Strong</option><option>Exceptional</option>
         </select>
+        <select id="timeframe" aria-label="Timeframe">
+          <option value="24h">24h</option><option value="7d" selected>7d</option><option value="30d">30d</option>
+        </select>
+        <select id="classFilter" aria-label="Filter by classification">
+          <option value="">All classes</option><option>Emerging</option><option>Accelerating</option>
+          <option>Strong</option><option>Stable</option><option>Weakening</option><option>Declining</option>
+        </select>
+        <select id="minMcap" aria-label="Minimum market cap">
+          <option value="0">Any cap</option><option value="1000000000">≥$1B</option>
+          <option value="10000000000">≥$10B</option><option value="50000000000">≥$50B</option>
+        </select>
+        <select id="minBreadth" aria-label="Minimum breadth">
+          <option value="0">Any breadth</option><option value="50">Breadth ≥50%</option>
+          <option value="70">Breadth ≥70%</option>
+        </select>
         <select id="sortBy" aria-label="Sort narratives">
-          <option value="score">Score</option><option value="mcap">Market cap</option>
+          <option value="score">Score</option><option value="confidence">Confidence</option>
+          <option value="relperf">Rel. perf.</option><option value="mcap">Market cap</option>
           <option value="volume">Volume</option><option value="breadth">Breadth</option>
           <option value="name">Name</option>
         </select>
@@ -115,7 +132,7 @@
     <section id="signals" class="panel-section" aria-labelledby="signals-h">
       <p class="eyebrow"><span class="sec-num">04</span> Signals</p>
       <h1 id="signals-h">Signals</h1>
-      <p class="sub small">Rule-based · single snapshot</p>
+      <p class="sub small">Rule-based · on-chain/social: Unavailable</p>
       <div id="signalSummary" class="controls" role="group" aria-label="Filter signals by type"></div>
       <div id="signalList"></div>
     </section>
@@ -124,6 +141,7 @@
       <p class="eyebrow"><span class="sec-num">05</span> Rotation</p>
       <h1 id="rotation-h">Rotation</h1>
       <p class="sub small">Relative strength — not capital flow.</p>
+      <p id="rotationNote" class="meta"></p>
       <div class="panel"><div id="rotationTable" class="tablewrap"></div>
       <div class="legend" aria-hidden="true"><span>Weaker</span><span class="legend-bar"></span><span>Stronger</span>
         <span class="meta">percentile · rank</span></div></div>
@@ -174,11 +192,11 @@
     </section>
 
     <section id="method" class="panel-section" aria-labelledby="method-h">
-      <details class="how panel"><summary id="method-h">Methodology · nr-v1</summary>
+      <details class="how panel"><summary id="method-h">Methodology · nr-v2</summary>
         <p><code>S = 0.25P + 0.25V + 0.20B + 0.20O + 0.10C</code></p>
         <ul>
-          <li><b>P</b> performance · <b>V</b> volume intensity (proxy) · <b>B</b> breadth</li>
-          <li><b>O</b> on-chain — missing in v1, excluded, never zero</li>
+          <li><b>P</b> relative performance vs BTC · <b>V</b> volume intensity ex-stablecoin (proxy) · <b>B</b> breadth ex-stablecoin</li>
+          <li><b>O</b> on-chain — missing, excluded, never zero · Strength ≠ Confidence ≠ Coverage</li>
           <li><b>C</b> consistency — needs ≥2 observations</li>
           <li>Missing factors renormalized; coverage shown. &lt;40% → no score.</li>
         </ul>
@@ -188,11 +206,11 @@
     <footer class="footer">
       <img src="public/brand/radar-mark.svg" alt="" width="20" height="20" loading="lazy">
       <span>NARRATIVE RADAR · Data by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko</a> ·
-      Not financial advice · <a href="https://github.com/denyafr14/narrative-radar" target="_blank" rel="noopener">GitHub</a></span>
+      TVL <a href="https://defillama.com" target="_blank" rel="noopener">DeFiLlama</a> · Not financial advice · <a href="https://github.com/denyafr14/narrative-radar" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </main>
 </div>
-<script>window.NR_CONFIG = { apiBase: '' }; /* set to https://narrative-radar-api.leviabdul03.workers.dev once that Worker is deployed+verified; empty = browser-direct public CoinGecko, then snapshot */</script>
+<script src="config.js"></script>
 <script src="lib/scoring.js"></script>
 <script src="app.js"></script>
 </body>

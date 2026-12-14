@@ -82,3 +82,27 @@ Local build complete + verified. Deploy/submission await user decisions.
 - Browser QA (nodriver): LIVE badge, 12 cards + 12 gauges, brief/report/search
   OK, mobile 390px scrollWidth 390.
 - NOTE: demo video still records the old UI — re-record after design settles.
+
+## Overhaul nr-v2 (2026-12-14, master build prompt, bounded honest version)
+- [x] Phase 0 audit: docs/BASELINE_AUDIT, ARCHITECTURE_MAP, DATA_SOURCE_AUDIT,
+      TECHNICAL_DEBT, IMPLEMENTATION_ROADMAP (P0 stablecoin distortion,
+      non-relative P, conflated confidence, no CSP — all fixed below)
+- [x] nr-v2 scoring (nr-v1 kept): P relative vs BTC, stablecoins excluded
+      from P/B/V (Payments V 100->0, score 72.7->61.0 on 2026-12-13T23:58Z
+      snapshot), low-liquidity excluded from breadth, Strength/Confidence/
+      Coverage separate, classification Emerging..Declining, grouped signals
+- [x] Providers: DeFiLlama TVL + Alternative.me Fear & Greed verified live,
+      labelled Live/Partial/Snapshot-stale/Unavailable; key-required
+      providers (Helius/Dune/LunarCrush/Santiment) NOT integrated, labelled
+- [x] UX clean: discovery timeframe/class/mcap/breadth filters + confidence/
+      rel-perf sort; detail why/counter + big 7d chart; overview emerging/
+      weakening + F&G + aggregate breadth; rotation leadership note;
+      Solana TVL + token/pool labels; brief/report counterevidence+v2
+- [x] Worker hardened (validation, timeout, bounded retry, CORS allowlist,
+      health provider status) + tests/worker.test.js; DB design + migration
+      (NOT applied, no creds); snapshot workflow 6h + history.jsonl seeded
+      with first real observation (no backfill); CSP + XSS pass;
+      snapshot-first render
+- Tests: scoring 18 + worker 5, all pass (see commit).
+- Blocked: Supabase creds, Worker deploy (wrangler auth + key secret),
+  social/on-chain provider keys, video re-record, final submit (owner).

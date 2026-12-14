@@ -105,3 +105,64 @@ test('windowRanks: percentile + ordinal rank per window, nulls stay null', () =>
   assert.strictEqual(r.y.d7.rank, 1);
   assert.strictEqual(r.y.d30.rank, null); assert.strictEqual(r.y.d30.pct, null);
 });
+
+/* ---- nr-v2 ---- */
+test('v2 stablecoins excluded from medians/breadth/turnover', () => {
+  const assets = { tether: asset(0, 0, 100000, 50000), xrp: asset(2, 4, 1000, 10),
+    xlm: asset(-1, 6, 1000, 10), bitcoin: asset(1, 1, 1000000, 10000) };
+  const members = [{ coingecko_id: 'tether', stablecoin: true },
+    { coingecko_id: 'xrp' }, { coingecko_id: 'xlm' }];
+  const agg = S.aggregateV2(members, assets, S.benchmarkFromAssets(assets));
+  assert.strictEqual(agg.eligible, 2); assert.strictEqual(agg.stablecoins, 1);
+  assert.strictEqual(agg.median7d, 5);            // stable 0% excluded
+  assert.strictEqual(agg.breadth24h, 50);
+  assert.ok(Math.abs(agg.turnoverExStable - 0.01) < 1e-9);
+  assert.ok(agg.turnover > 0.4);                   // v1-style incl. stable
+  assert.strictEqual(agg.rel7d, 4);                // 5 - BTC 1
+  assert.ok(agg.stableVolumeShare > 99);
+});
+test('v2 low-liquidity flagged and excluded from breadth denominator', () => {
+  const assets = { a: asset(1, 1, 100000, 10),      // turnover 0.01% -> low-liq
+    b: asset(1, 1, 1000, 100), c: asset(-1, 1, 1000, 100) };
+  const agg = S.aggregateV2([{coingecko_id:'a'},{coingecko_id:'b'},{coingecko_id:'c'}], assets, null);
+  assert.strictEqual(agg.lowLiquidity, 1);
+  assert.strictEqual(agg.valid24h, 2); assert.strictEqual(agg.breadth24h, 50);
+});
+test('v2 confidence separate from strength/coverage', () => {
+  const fresh = S.confidenceScore(70, 6, 0.5, 5);
+  const stale = S.confidenceScore(70, 6, 100, 5);
+  const few = S.confidenceScore(70, 2, 0.5, 5);
+  assert.ok(fresh > stale && fresh > few);
+  assert.ok(fresh <= 100 && stale >= 0);
+});
+test('v2 classification thresholds', () => {
+  assert.strictEqual(S.classify(null, 70, 0, 50), 'Insufficient Data');
+  assert.strictEqual(S.classify(55, 70, 30, 60), 'Emerging');
+  assert.strictEqual(S.classify(70, 70, 20, 60), 'Accelerating');
+  assert.strictEqual(S.classify(70, 70, 0, 60), 'Strong');
+  assert.strictEqual(S.classify(50, 70, 0, 50), 'Stable');
+  assert.strictEqual(S.classify(55, 70, -25, 40), 'Weakening');
+  assert.strictEqual(S.classify(64, 70, -40, 90), 'Weakening');
+  assert.strictEqual(S.classify(30, 70, 0, 20), 'Declining');
+});
+test('v2 scoreAll: relative P, classification, confidence, signals grouped', () => {
+  const tax = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'taxonomy.json'), 'utf8'));
+  const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'snapshot.json'), 'utf8'));
+  const assets = { ...snap.assets, bitcoin: asset(0.5, -2, 1e12, 3e10) };
+  assets.bitcoin.id = 'bitcoin'; assets.bitcoin.name = 'Bitcoin'; assets.bitcoin.symbol = 'btc';
+  const v2 = S.scoreAllV2(tax.narratives, assets, { freshnessHours: 1 });
+  assert.ok(v2.every(s => s.methodology_version === 'nr-v2' && s.classification && s.confidence != null));
+  const pay = v2.find(s => s.slug === 'payments');
+  assert.ok(pay.aggregate.turnoverExStable < pay.aggregate.turnover / 3,
+    'stablecoin turnover distortion removed');
+  assert.ok(pay.aggregate.rel7d != null);
+  const sigs = S.signalsV2(v2, { detectedAt: '2026-12-14T00:00:00Z' });
+  assert.ok(sigs.every(s => ['momentum','volume','breadth','anomaly'].includes(s.category)));
+  assert.ok(sigs.every(s => s.source && s.confidence != null && s.assets.length));
+  console.log('V2 TOP:', v2.slice(0,3).map(s=>s.name+'='+s.score.toFixed(1)+' '+s.classification).join(' | '),
+    '| Payments V', pay.factors.V.toFixed(0), 'conf', pay.confidence);
+});
+test('winsorize + quantile', () => {
+  assert.deepStrictEqual(S.winsorize([-100, 0, 100], -10, 10), [-10, 0, 10]);
+  assert.strictEqual(S.quantile([1,2,3,4], 0.5), 2.5);
+});

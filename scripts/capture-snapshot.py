@@ -114,7 +114,7 @@ def get(path):
         return e.code, None
 
 def main():
-    ids = sorted({c[0] for _,_,_,_,cs in NARRATIVES for c in cs})
+    ids = sorted({c[0] for _,_,_,_,cs in NARRATIVES for c in cs} | {"bitcoin","ethereum"})  # benchmarks, not members
     print("candidate ids:", len(ids))
     captured = datetime.datetime.now(datetime.timezone.utc).isoformat()
     url_markets = ("/coins/markets?vs_currency=usd&ids=" + ",".join(ids) +
@@ -149,6 +149,38 @@ def main():
     except Exception as e:
         print("geckoterminal failed (snapshot pools omitted):", e)
 
+    # Free providers (verified live 2026-12-14, no key): DeFiLlama chains TVL
+    # + Alternative.me Fear & Greed. Failure keeps prior snapshot values.
+    old = {}
+    try:
+        with open(os.path.join(ROOT,"data","snapshot.json")) as f: old = json.load(f)
+    except Exception: pass
+    if not pools: pools = old.get("solana_trending_pools")
+    defillama = old.get("defillama"); fear_greed = old.get("fear_greed")
+    for name, url in (("defillama","https://api.llama.fi/v2/chains"),
+                      ("fear_greed","https://api.alternative.me/fng/?limit=1")):
+        time.sleep(3)
+        try:
+            req = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(req, timeout=30) as r:
+                d = json.loads(r.read().decode())
+            now = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            if name == "defillama":
+                sol = next((c for c in d if c.get("name") == "Solana"), None)
+                defillama = {"source":"DeFiLlama api.llama.fi/v2/chains","captured_at":now,
+                    "solana_tvl_usd": sol.get("tvl") if sol else None,
+                    "total_chain_tvl_usd": sum(c.get("tvl") or 0 for c in d),
+                    "chains": len(d)}
+                print("defillama solana tvl", defillama["solana_tvl_usd"])
+            else:
+                row = (d.get("data") or [{}])[0]
+                fear_greed = {"source":"Alternative.me Fear & Greed Index","captured_at":now,
+                    "value": int(row["value"]), "classification": row.get("value_classification"),
+                    "timestamp": int(row["timestamp"])}
+                print("fear_greed", fear_greed["value"], fear_greed["classification"])
+        except Exception as e:
+            print(name, "failed (prior snapshot values retained):", e)
+
     by_id = {m["id"]: m for m in markets}
     reviewed = captured[:10]
     taxonomy, excluded = [], []
@@ -163,6 +195,7 @@ def main():
             if cid in seen: continue
             seen.add(cid)
             members.append({"coingecko_id": cid, "symbol": m["symbol"], "name": m["name"],
+                **({"stablecoin": True} if cid in ("tether","usd-coin","dai") else {}),
                 "membership_type": "core" if conf >= 0.85 else "adjacent",
                 "classification_source": "curated seed (kit prompts/02 + editor extension), ID verified against live CoinGecko /coins/markets",
                 "confidence": conf, "rationale": why, "active": True, "reviewed_at": reviewed})
@@ -195,7 +228,9 @@ def main():
     snapshot = {
       "captured_at": captured, "source": "CoinGecko public API (no key)",
       "source_urls": [BASE+url_markets, BASE+"/coins/categories", BASE+"/global"],
-      "methodology_version": "nr-v1",
+      "methodology_version": "nr-v2",
+      "benchmarks": ["bitcoin","ethereum"],
+      "defillama": defillama, "fear_greed": fear_greed,
       "global": {k: g.get(k) for k in ("active_cryptocurrencies","markets","total_market_cap",
                  "total_volume","market_cap_percentage","market_cap_change_percentage_24h_usd","updated_at")},
       "categories": cat_out, "assets": assets, "solana_trending_pools": pools}

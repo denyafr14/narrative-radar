@@ -18,8 +18,10 @@ CoinGecko data and proves its reports on Solana.
 narratives. It tracks 12 curated sectors (AI & Agents, DePIN, RWA, DeFi,
 Meme, Gaming, L1, L2, Infra/Oracles, Payments & Stablecoins, Privacy,
 Storage — 72 assets, every CoinGecko ID verified against live responses)
-and computes an explainable momentum score (nr-v1: performance, volume
-intensity, breadth, on-chain evidence, consistency; missing factors are
+and computes an explainable momentum score (nr-v2: relative performance vs BTC,
+stablecoin-excluded volume intensity and breadth, on-chain evidence
+unavailable-and-labelled, consistency; Strength, Confidence and Coverage
+reported separately; missing factors are
 excluded with weights renormalized and coverage shown, never zero-filled).
 Users see strongest/weakest narratives, breadth and contributors behind
 each score, rule-based early signals with why-it-fired evidence, a
@@ -49,9 +51,9 @@ hash. Wallet signing is user-only; no backend keys.
 owner's handoff kit, inside the 1-15 Dec window. Separate project from the
 team's Consumer-track entry (one project, one track).
 
-**Honest limitations:** On-chain factor O missing in v1 (coverage 70-80%);
-V is a volume-intensity proxy, not rolling acceleration; history is
-per-browser (localStorage); brief is deterministic (no AI provider,
+**Honest limitations:** On-chain factor O unavailable (coverage 70-80%);
+V is a volume-intensity proxy, not rolling acceleration; shared history
+starts at first scheduled snapshot (no backfill), localStorage fallback; brief is deterministic (no AI provider,
 labelled); wallet-sign path untested with a real wallet (verify path is
 real); keyed Worker proxy code ready but not yet deployed, live site
 currently browser-direct + snapshot fallback, labelled. See KNOWN_ISSUES.md.

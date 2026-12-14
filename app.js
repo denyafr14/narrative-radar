@@ -36,12 +36,15 @@ const ageLabel = (iso) => { if (!iso) return 'n/a';
   return d < 1 ? Math.max(1, Math.round(d*24)) + 'h old' : d < 90 ? Math.round(d) + 'd old'
     : (d/365).toFixed(1) + 'y old'; };
 const coinLogo = (a, size) => a && a.image
-  ? `<img class="coin-logo" src="${esc(a.image.replace('/large/', '/small/'))}" alt="" width="${size||20}" height="${size||20}" onerror="this.remove()">` : '';
+  ? `<img class="coin-logo" src="${esc(a.image.replace('/large/', '/small/'))}" alt="" width="${size||20}" height="${size||20}" loading="lazy">` : '';
+document.addEventListener('error', (e) => {
+  if (e.target && e.target.tagName === 'IMG' && e.target.classList.contains('coin-logo')) e.target.remove();
+}, true);
 const heatCell = (x) => num(x) == null ? '<span class="meta">n/a</span>'
   : `<span class="heat ${pctCls(x)}" style="background:${x >= 0 ? 'rgba(34,197,94,.16)' : 'rgba(248,113,113,.16)'}">${fmtPct(x)}</span>`;
 
 let TAX = null, SNAP = null, SCORED = [], META = {}, compareSet = new Set(),
-    currentReport = null, currentBrief = null, signalFilter = '', detailSort = '7d';
+    currentReport = null, currentBrief = null, signalFilter = '', detailSort = '7d', timeframe = '7d', signalShowAll = false;
 
 function history() { try { return JSON.parse(localStorage.getItem('nr_history_v1') || '[]'); } catch { return []; } }
 function recordHistory(observedAt) {
@@ -82,12 +85,50 @@ async function tryLive(kind, urls, ids) {
   } catch { /* keep snapshot pools, labelled with their capture time */ }
   return { assets, global, pools };
 }
+async function fetchProviders(apiBase, isLocal) {
+  const out = { defillama: null, fearGreed: null };
+  const urls = (apiBase || isLocal)
+    ? { defillama: apiBase + '/api/defillama-chains', fearGreed: apiBase + '/api/fear-greed' }
+    : { defillama: 'https://api.llama.fi/v2/chains',
+        fearGreed: 'https://api.alternative.me/fng/?limit=1' };
+  const [llamaRes, fngRes] = await Promise.allSettled([
+    fetchJSON(urls.defillama), fetchJSON(urls.fearGreed)]);
+  try { const d = llamaRes.status === 'fulfilled' ? llamaRes.value : null;
+    if (Array.isArray(d)) { const sol = d.find(c => c.name === 'Solana');
+      out.defillama = { source: 'DeFiLlama api.llama.fi/v2/chains',
+        captured_at: new Date().toISOString(), solana_tvl_usd: sol?.tvl ?? null,
+        total_chain_tvl_usd: d.reduce((a,c) => a + (c.tvl || 0), 0), chains: d.length }; }
+  } catch {}
+  try { const d = fngRes.status === 'fulfilled' ? fngRes.value : null; const row = d?.data?.[0];
+    if (row) out.fearGreed = { source: 'Alternative.me Fear & Greed Index',
+      captured_at: new Date().toISOString(), value: +row.value,
+      classification: row.value_classification, timestamp: +row.timestamp };
+  } catch {}
+  return out;
+}
+async function fetchSharedHistory() {
+  try { const r = await fetch('data/history.jsonl'); if (!r.ok) return [];
+    const txt = await r.text();
+    return txt.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  } catch { return []; }
+}
 async function loadData(forceLive) {
   TAX = TAX || await fetchJSON('data/taxonomy.json');
   SNAP = SNAP || await fetchJSON('data/snapshot.json');
-  const ids = [...new Set(TAX.narratives.flatMap(n => n.assets.map(a => a.coingecko_id)))];
+  const ids = [...new Set([...TAX.narratives.flatMap(n => n.assets.map(a => a.coingecko_id)), 'bitcoin', 'ethereum'])];
   let assets = SNAP.assets, global = SNAP.global, categories = SNAP.categories,
       pools = SNAP.solana_trending_pools, mode = 'snapshot', observedAt = SNAP.captured_at, liveError = null;
+  if (!SCORED.length) { // render real snapshot immediately; live upgrades after
+    META = { mode: 'snapshot', observedAt, global, categories, pools, liveError: null,
+      assets, providers: { defillama: SNAP.defillama || null,
+        fearGreed: SNAP.fear_greed || null, state: 'Snapshot · stale' },
+      sharedHistory: [], history: history(), prior: {} };
+    SCORED = NRScoring.scoreAllV2(TAX.narratives, assets,
+      { history: {}, freshnessHours: Math.max(0, (Date.now()-new Date(observedAt))/3600000) });
+    const opts = SCORED.map(x => `<option value="${x.slug}">${esc(x.name)}</option>`).join('');
+    if (!$('#detailSelect').options.length) { $('#detailSelect').innerHTML = opts; $('#briefSelect').innerHTML = opts; }
+    renderAll();
+  }
   if (forceLive || location.protocol.startsWith('http')) {
     const apiBase = (window.NR_CONFIG && NR_CONFIG.apiBase) || '';
     const isLocal = ['localhost','127.0.0.1'].includes(location.hostname);
@@ -111,10 +152,28 @@ async function loadData(forceLive) {
     }
     if (mode === 'snapshot') liveError = errors.join('; ');
   }
-  META = { mode, observedAt, global, categories, pools, liveError, assets };
+  let providers = { defillama: SNAP.defillama || null, fearGreed: SNAP.fear_greed || null,
+    state: 'Snapshot · stale' };
+  if (location.protocol.startsWith('http')) {
+    const apiBase2 = (window.NR_CONFIG && NR_CONFIG.apiBase) || '';
+    const live = await fetchProviders(apiBase2, ['localhost','127.0.0.1'].includes(location.hostname));
+    if (live.defillama || live.fearGreed) {
+      providers = { defillama: live.defillama || providers.defillama,
+        fearGreed: live.fearGreed || providers.fearGreed,
+        state: (live.defillama && live.fearGreed) ? 'Live' : 'Partial' };
+    }
+  }
+  const sharedHistory = await fetchSharedHistory();
+  META = { mode, observedAt, global, categories, pools, liveError, assets, providers, sharedHistory };
   const h0 = history().filter(o => o.t !== observedAt);
   const prior = {}; h0.forEach(o => Object.entries(o.scores).forEach(([k,v]) => (prior[k] ||= []).push(v)));
-  SCORED = NRScoring.scoreAll(TAX.narratives, assets, { history: prior });
+  if (sharedHistory.length) TAX.narratives.forEach(n => {
+    const vals = sharedHistory.map(h => h.narratives?.[n.slug]?.score).filter(v => v != null);
+    if (vals.length) prior[n.slug] = vals;
+  });
+  const freshnessHours = mode === 'snapshot'
+    ? Math.max(0, (Date.now() - new Date(observedAt)) / 3600000) : 0;
+  SCORED = NRScoring.scoreAllV2(TAX.narratives, assets, { history: prior, freshnessHours });
   META.history = recordHistory(observedAt);
   META.prior = prior;
   renderAll();
@@ -151,6 +210,28 @@ function sparkSVG(s, w, h) {
     <polyline stroke="${col}" points="${line}"/></svg>
     <div class="meta spark-cap">7d <span class="${pctCls(idx.changePct)}">${fmtPct(idx.changePct)}</span></div>`;
 }
+function bigChart(s) {
+  const idx = NRScoring.sparklineIndex(s.aggregate.rows.filter(r => !r.stablecoin), 28);
+  if (!idx) return '<p class="meta">7d index unavailable.</p>';
+  const w = 680, h = 150, padL = 44, padR = 10, padT = 12, padB = 24;
+  const pts = idx.points, min = Math.min(...pts), max = Math.max(...pts), span = (max-min) || 1;
+  const X = i => padL + i/(pts.length-1)*(w-padL-padR);
+  const Y = v => padT + (max-v)/span*(h-padT-padB);
+  const line = pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+  const col = idx.changePct >= 0 ? 'var(--pos)' : 'var(--neg)';
+  return `<svg class="big-chart" viewBox="0 0 ${w} ${h}" role="img"
+      aria-label="7 day median index, ${fmtPct(idx.changePct)}, ${idx.assets} assets">
+    <line x1="${padL}" y1="${Y(100)}" x2="${w-padR}" y2="${Y(100)}" class="chart-base"/>
+    <text x="2" y="${Y(max)+4}" class="chart-label">${max.toFixed(1)}</text>
+    <text x="2" y="${Y(100)+4}" class="chart-label">100</text>
+    ${Math.abs(min-100) > span*0.18 ? `<text x="2" y="${Y(min)+4}" class="chart-label">${min.toFixed(1)}</text>` : ''}
+    <polygon fill="${col}" opacity="0.14" points="${padL},${h-padB} ${line} ${w-padR},${h-padB}"/>
+    <polyline fill="none" stroke="${col}" stroke-width="2.4" points="${line}"/>
+    ${pts.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="7" fill="transparent"><title>index ${v.toFixed(2)}</title></circle>`).join('')}
+    <text x="${padL}" y="${h-6}" class="chart-label">7d ago</text>
+    <text x="${w-padR}" y="${h-6}" class="chart-label" text-anchor="end">now · ${fmtPct(idx.changePct)}</text></svg>
+    <p class="meta">7d index · CoinGecko · ${META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live'}</p>`;
+}
 function rankList(el, rows) {
   el.innerHTML = rows.map(s => `<div class="score-row" style="justify-content:space-between;margin:4px 0">
     <span><a href="#detail" data-detail="${s.slug}">${esc(s.name)}</a></span>
@@ -171,9 +252,12 @@ function renderOverview() {
     ['Volume 24h', fmtUSD(g.total_volume?.usd), ''],
     ['BTC dominance', num(g.market_cap_percentage?.btc) != null ? g.market_cap_percentage.btc.toFixed(1) + '%' : 'n/a',
       'ETH ' + (num(g.market_cap_percentage?.eth)?.toFixed(1) ?? 'n/a') + '%'],
-    ['Active cryptos', g.active_cryptocurrencies != null ? g.active_cryptocurrencies.toLocaleString('en-US') : 'n/a', ''],
-    ['Narratives', SCORED.length, Object.keys(META.assets).length + ' assets'],
-    ['Signals', NRScoring.signals(SCORED, {history: META.prior}).length,
+    ['Fear & Greed', META.providers?.fearGreed ? META.providers.fearGreed.value : 'Unavailable',
+      META.providers?.fearGreed ? esc(META.providers.fearGreed.classification) : ''],
+    ['Narratives', SCORED.length,
+      'breadth ' +
+      Math.round(SCORED.reduce((a,x)=>a+(x.factors.B||0),0)/SCORED.length) + '%'],
+    ['Signals', NRScoring.signalsV2(SCORED, {history: META.prior}).length,
       '<a href="#signals">View</a>'],
   ];
   $('#globalCards').innerHTML = cards.map(([l,v,s]) =>
@@ -187,14 +271,17 @@ function renderOverview() {
       <span class="rank-score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span></button>`).join('');
   document.querySelectorAll('#rankBars [data-detail]').forEach(b =>
     b.onclick = () => { selectDetail(b.dataset.detail); location.hash = '#detail'; });
-  rankList($('#strongest'), SCORED.slice(0, 3));
-  rankList($('#weakest'), SCORED.slice(-3).reverse());
+  const emerging = SCORED.filter(x => ['Emerging','Accelerating'].includes(x.classification));
+  const weakening = SCORED.filter(x => ['Weakening','Declining'].includes(x.classification));
+  rankList($('#emerging'), emerging.length ? emerging.slice(0,3) : SCORED.slice(0,3));
+  rankList($('#weakening'), weakening.length ? weakening.slice(0,3) : SCORED.slice(-3).reverse());
   const cov = SCORED.length ? Math.round(SCORED.reduce((a,x)=>a+x.coverage,0)/SCORED.length) : 0;
   const modeShort = META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live';
   $('#dataStatus').innerHTML = `<details class="how data-strip"><summary>Data · ${modeShort} · CoinGecko · ${timeAgo(META.observedAt)} · ~${cov}% coverage</summary>
     <p class="meta">Mode ${esc(META.mode)} · observed ${esc(META.observedAt.slice(0,19).replace('T',' '))} UTC ·
-    nr-v1 · taxonomy ${esc(TAX.version)} · ${META.history.length} local observations.<br>
-    CoinGecko markets/categories/global · GeckoTerminal pools. Missing factors excluded, never zero.</p></details>`;
+    nr-v2 · taxonomy ${esc(TAX.version)} · ${META.history.length} local observations.<br>
+    CoinGecko · GeckoTerminal · DeFiLlama/Alternative.me: ${esc(META.providers?.state || 'Unavailable')} ·
+    shared history: ${META.sharedHistory?.length || 0} observations. Missing excluded, never zero.</p></details>`;
 }
 
 function topContributor(s) {
@@ -209,16 +296,24 @@ function miniFactor(label, v) {
 }
 function renderDiscovery() {
   const q = $('#search').value.toLowerCase(), band = $('#bandFilter').value, sort = $('#sortBy').value;
+  const cls = $('#classFilter').value, minMcap = +$('#minMcap').value, minBreadth = +$('#minBreadth').value;
+  timeframe = $('#timeframe').value;
+  const tfMedian = (x) => timeframe === '24h' ? x.aggregate.median24h
+    : timeframe === '30d' ? x.aggregate.median30d : x.aggregate.median7d;
+  const tfRel = (x) => timeframe === '24h' ? x.aggregate.rel24h
+    : timeframe === '30d' ? x.aggregate.rel30d : x.aggregate.rel7d;
   const rankOf = {}; SCORED.forEach((s, i) => rankOf[s.slug] = i + 1);
-  let rows = SCORED.filter(s => (!band || s.band === band) &&
+  let rows = SCORED.filter(s => (!band || s.band === band) && (!cls || s.classification === cls) &&
+    (s.aggregate.marketCap || 0) >= minMcap && (s.factors.B || 0) >= minBreadth &&
     (!q || s.name.toLowerCase().includes(q) ||
       TAX.narratives.find(n => n.slug === s.slug).assets.some(a =>
         a.name.toLowerCase().includes(q) || a.symbol.toLowerCase() === q)));
-  const key = { score: s => s.score ?? -1, mcap: s => s.aggregate.marketCap ?? 0,
+  const key = { score: s => s.score ?? -1, confidence: s => s.confidence ?? -1,
+    relperf: s => tfRel(s) ?? -1e9, mcap: s => s.aggregate.marketCap ?? 0,
     volume: s => s.aggregate.volume24h ?? 0, breadth: s => s.factors.B ?? -1 }[sort];
   rows = sort === 'name' ? [...rows].sort((a,b) => a.name.localeCompare(b.name))
                          : [...rows].sort((a,b) => key(b) - key(a));
-  $('#discoveryCount').textContent = rows.length + ' narratives' +
+  $('#discoveryCount').textContent = rows.length + ' of ' + SCORED.length + ' narratives · ' + timeframe + ' vs BTC' +
     (compareSet.size ? ' · comparing ' + compareSet.size : '');
   $('#narrativeGrid').innerHTML = rows.length ? rows.map(s => {
     const prev = prevScore(s.slug), d = (prev != null && s.score != null) ? s.score - prev : null;
@@ -228,14 +323,15 @@ function renderDiscovery() {
       <div class="card-head"><h3>${esc(s.name)}</h3><span class="card-rank">#${rankOf[s.slug]}</span></div>
 
       <div class="gauge-wrap">${scoreGauge(s)}
-        <div class="gauge-side"><span class="${bandBadge(s.band)}">${esc(s.band)}</span>
+        <div class="gauge-side"><span class="${bandBadge(s.band)}">${esc(s.classification)}</span>
+        <span class="meta">c${s.confidence}</span>
         ${d != null ? `<span class="meta ${pctCls(d)}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}</span>` : ''}</div></div>
       ${sparkSVG(s, 300, 44)}
       <div class="mini-factors">${miniFactor('P', s.factors.P)}${miniFactor('V', s.factors.V)}${miniFactor('B', s.factors.B)}</div>
-      <div class="meta">${fmtUSD(s.aggregate.marketCap)} · ${fmtUSD(s.aggregate.volume24h)} vol</div>
+      <div class="meta">${fmtUSD(s.aggregate.marketCap)} · ${timeframe} <span class="${pctCls(tfMedian(s))}">${fmtPct(tfMedian(s))}</span></div>
       ${tc ? `<div class="meta top-contrib" style="margin-top:10px"><span>▲</span> ${coinLogo(tc.asset)}
         <b>${esc(tc.asset.name)}</b> <span class="${pctCls(tc.asset.price_change_percentage_7d_in_currency)}">${fmtPct(tc.asset.price_change_percentage_7d_in_currency)}</span></div>` : ''}
-      <div class="card-foot"><span class="meta">${s.aggregate.tracked} assets · ${s.coverage.toFixed(0)}% coverage${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span>
+      <div class="card-foot"><span class="meta">${s.coverage.toFixed(0)}%${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span>
       <label class="compare-label"><input type="checkbox" data-compare="${s.slug}"
         ${compareSet.has(s.slug) ? 'checked' : ''} aria-label="Compare ${esc(s.name)}"> compare</label></div></article>`;
   }).join('') : `<div class="panel empty-state" style="grid-column:1/-1">
@@ -243,7 +339,8 @@ function renderDiscovery() {
       <p class="sub">No matches.</p>
       <button class="btn btn-ghost" type="button" id="clearFilters">Clear</button></div>`;
   const clear = $('#clearFilters');
-  if (clear) clear.onclick = () => { $('#search').value = ''; $('#bandFilter').value = ''; renderDiscovery(); };
+  if (clear) clear.onclick = () => { $('#search').value = ''; $('#bandFilter').value = '';
+    $('#classFilter').value = ''; $('#minMcap').value = '0'; $('#minBreadth').value = '0'; renderDiscovery(); };
   document.querySelectorAll('.narr-card').forEach(c => {
     c.onclick = (e) => { if (e.target.closest('label')) return;
       selectDetail(c.dataset.slug); location.hash = '#detail'; };
@@ -271,7 +368,10 @@ function renderCompare() {
       `<th><a href="#detail" data-detail="${s.slug}">${esc(s.name)}</a></th>`).join('')}</tr></thead><tbody>` +
     line('Score', s => `<td><b class="${bandCls(s.band)}">${s.score?.toFixed(1)}</b> <span class="${bandBadge(s.band)}">${esc(s.band)}</span></td>`) +
     line('P / V / B', s => `<td>${[s.factors.P, s.factors.V, s.factors.B].map(x => x?.toFixed(0) ?? '—').join(' / ')}</td>`) +
+    line('Class', s => `<td>${esc(s.classification)}</td>`) +
+    line('Confidence', s => `<td>${s.confidence}</td>`) +
     line('Coverage', s => `<td>${s.coverage.toFixed(0)}% (${s.reliability})</td>`) +
+    line('Rel 7d vs BTC', s => `<td>${heatCell(s.aggregate.rel7d)}</td>`) +
     line('Breadth', s => `<td>${s.factors.B?.toFixed(0) ?? 'n/a'}% (${s.aggregate.rising24h}/${s.aggregate.valid24h})</td>`) +
     line('Median 24h', s => `<td>${heatCell(s.aggregate.median24h)}</td>`) +
     line('Median 7d', s => `<td>${heatCell(s.aggregate.median7d)}</td>`) +
@@ -293,9 +393,14 @@ function factorBar(label, v, note) {
     <div class="meta factor-note">${note}</div>`;
 }
 function historyChart(slug) {
-  const pts = (META.history || []).filter(o => o.scores[slug] != null)
-    .map(o => ({ t: o.t, v: o.scores[slug] }));
-  if (pts.length < 2) return `<p class="meta">History builds over visits (${pts.length}/2).</p>`;
+  const shared = (META.sharedHistory || [])
+    .map(h => ({ t: h.observed_at, v: h.narratives?.[slug]?.score })).filter(p => p.v != null);
+  const pts = shared.length >= 2 ? shared
+    : (META.history || []).filter(o => o.scores[slug] != null)
+      .map(o => ({ t: o.t, v: o.scores[slug] }));
+  const srcLabel = shared.length >= 2 ? 'shared scheduled observations since ' + shared[0].t.slice(0,10)
+    : 'local observations';
+  if (pts.length < 2) return `<p class="meta">History starts ${META.sharedHistory?.length ? esc(META.sharedHistory[0].observed_at.slice(0,10)) : 'with scheduled snapshots'} (${pts.length}/2).</p>`;
   const w = 640, h = 120, pad = 26;
   const vs = pts.map(p => p.v), min = Math.min(...vs, 0), max = Math.max(...vs, 100);
   const xy = pts.map((p, i) => [pad + i / (pts.length - 1) * (w - pad * 2),
@@ -306,7 +411,7 @@ function historyChart(slug) {
     ${xy.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.2"><title>${esc(pts[i].t)} — ${pts[i].v.toFixed(1)}</title></circle>`).join('')}
     <text x="${pad}" y="${h - 2}" fill="var(--muted)" font-size="11">${esc(pts[0].t.slice(0,10))}</text>
     <text x="${w - pad}" y="${h - 2}" fill="var(--muted)" font-size="11" text-anchor="end">${esc(pts[pts.length-1].t.slice(0,10))} · ${vs[vs.length-1].toFixed(1)}</text></svg>
-    <p class="meta">${pts.length} local observations.</p>`;
+    <p class="meta">${pts.length} ${srcLabel}.</p>`;
 }
 function renderDetail() {
   const s = SCORED.find(x => x.slug === $('#detailSelect').value) || SCORED[0];
@@ -323,26 +428,40 @@ function renderDetail() {
   $('#detailBody').innerHTML = `
   <div class="panel">
     <div class="card-head"><h2 style="font-size:20px">${esc(s.name)}</h2>
-      <span class="${bandBadge(s.band)}">${esc(s.band)}</span></div>
-    <p class="sub">${esc(n.description)}</p>
+      <span><span class="${bandBadge(s.band)}">${esc(s.classification)}</span>
+      <span class="badge">conf. ${s.confidence}</span>
+      <span class="badge">${META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live'}</span></span></div>
     <div class="score-row"><span class="score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span>
       <span class="meta">/ 100 · ${s.coverage.toFixed(0)}% coverage${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span></div>
-    ${sparkSVG(s, 640, 64)}
+    ${bigChart(s)}
+    ${(() => { const drivers = [['P',s.factors.P],['V',s.factors.V],['B',s.factors.B]]
+        .filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+      const sorted = [...s.aggregate.rows].filter(r=>!r.stablecoin)
+        .sort((a,b)=>(b.asset.price_change_percentage_7d_in_currency??-1e9)-(a.asset.price_change_percentage_7d_in_currency??-1e9));
+      const lead = sorted.slice(0,2), weak = sorted.slice(-2).reverse();
+      const li = r => `<li>${esc(r.asset.name)} <span class="${pctCls(r.asset.price_change_percentage_7d_in_currency)}">${fmtPct(r.asset.price_change_percentage_7d_in_currency)}</span></li>`;
+      return `<div class="grid2 why-grid"><div><h3>Why</h3><ul class="tight">
+        <li>${drivers.map(d=>d[0]+' '+d[1].toFixed(0)).join(' · ')}</li>
+        <li>Rel BTC ${fmtPct(s.aggregate.rel7d)} · trend ${s.trend==null?'n/a':(s.trend>=0?'+':'')+s.trend.toFixed(0)}</li>
+        ${lead.map(li).join('')}</ul></div>
+        <div><h3>Counter</h3><ul class="tight">
+        <li>Top-1 vol ${s.aggregate.top1VolumeShare?.toFixed(0) ?? 'n/a'}%</li>
+        ${s.aggregate.stablecoins ? `<li>Stable vol ${s.aggregate.stableVolumeShare?.toFixed(0)}% excluded</li>` : ''}
+        ${weak.map(li).join('')}</ul></div></div>`; })()}
     <div class="kv-grid">
       ${kv('Median 24h', `<span class="${pctCls(s.aggregate.median24h)}">${fmtPct(s.aggregate.median24h)}</span>`)}
       ${kv('Median 7d', `<span class="${pctCls(s.aggregate.median7d)}">${fmtPct(s.aggregate.median7d)}</span>`)}
       ${kv('Median 30d', `<span class="${pctCls(s.aggregate.median30d)}">${fmtPct(s.aggregate.median30d)}</span>`)}
       ${kv('Market cap', fmtUSD(s.aggregate.marketCap))}
       ${kv('Volume', fmtUSD(s.aggregate.volume24h))}
-      ${kv('Turnover', s.aggregate.turnover != null ? (s.aggregate.turnover*100).toFixed(2) + '%' : 'n/a')}
     </div>
     <h3>Components</h3>
-    ${factorBar('P · 25%', s.factors.P, 'median 7d ' + fmtPct(s.aggregate.median7d))}
-    ${factorBar('V · 25%', s.factors.V, 'turnover ' + (s.aggregate.turnover != null ? (s.aggregate.turnover*100).toFixed(2) + '%' : 'n/a') + ' · proxy')}
+    ${factorBar('P · 25%', s.factors.P, 'rel 7d vs BTC ' + fmtPct(s.aggregate.rel7d))}
+    ${factorBar('V · 25%', s.factors.V, 'turnover ex-stable ' + (s.aggregate.turnoverExStable != null ? (s.aggregate.turnoverExStable*100).toFixed(2) + '%' : 'n/a') + ' · proxy')}
     ${factorBar('B · 20%', s.factors.B, s.aggregate.rising24h + '/' + s.aggregate.valid24h + ' rising 24h')}
     <div class="breadth-viz" role="img" aria-label="Breadth ${s.factors.B?.toFixed(0) ?? 'n/a'} percent rising">
       <i style="width:${s.factors.B ?? 0}%"></i></div>
-    ${factorBar('O · 20%', s.factors.O, 'not mapped in v1')}
+    ${factorBar('O · 20%', s.factors.O, 'Unavailable — no on-chain provider')}
     ${factorBar('C · 10%', s.factors.C, META.history.length + ' local observations')}
     <details class="how"><summary>Coverage</summary>
       <p class="meta">${s.coverage.toFixed(0)}% of factor weight available; missing excluded, renormalized.
@@ -357,7 +476,7 @@ function renderDetail() {
     ${rows.map(({member, asset}) => `<tr>
       <td><span class="asset-cell">${coinLogo(asset, 24)}
         <span><a href="https://www.coingecko.com/en/coins/${esc(asset.id)}" target="_blank" rel="noopener">${esc(asset.name)}</a>
-        <span class="meta">${esc(asset.symbol.toUpperCase())}</span></span></span></td>
+        <span class="meta">${esc(asset.symbol.toUpperCase())}${s.aggregate.rows.find(r=>r.asset.id===asset.id)?.stablecoin ? ' · stable' : ''}${s.aggregate.rows.find(r=>r.asset.id===asset.id)?.lowLiquidity ? ' · low-liq' : ''}</span></span></span></td>
       <td>${fmtPrice(asset.current_price)}</td>
       <td>${heatCell(asset.price_change_percentage_24h_in_currency)}</td>
       <td>${heatCell(asset.price_change_percentage_7d_in_currency)}</td>
@@ -370,19 +489,24 @@ function renderDetail() {
     detailSort = b.dataset.sort; renderDetail(); });
 }
 
-const SIGNAL_SEVERITY = { 'Broad strength': ['sev-high', 'Strong'],
+const SIGNAL_SEVERITY = { 'Emerging': ['sev-high','Emerging'], 'Accelerating': ['sev-high','Accelerating'],
+  'Weakening': ['sev-weak','Weakening'], 'Declining': ['sev-weak','Declining'],
+  'Volume concentration': ['sev-watch','Caution'], 'High dispersion': ['sev-watch','Caution'],
+  'Broad strength': ['sev-high', 'Strong'],
   'Broad advance': ['sev-high', 'Strong'], 'Possible turn': ['sev-watch', 'Watch'],
   'Volume-led, narrow': ['sev-watch', 'Caution'], 'Weakening attention': ['sev-weak', 'Weak'] };
 function renderSignals() {
-  const sigs = NRScoring.signals(SCORED, { history: META.prior });
-  const types = [...new Set(sigs.map(s => s.type))];
+  const sigs = NRScoring.signalsV2(SCORED, { history: META.prior, detectedAt: META.observedAt });
+  const types = ['momentum','volume','breadth','anomaly'].filter(t => sigs.some(s => s.category === t));
   $('#signalSummary').innerHTML =
     `<button class="chip${signalFilter === '' ? ' active' : ''}" type="button" data-sigfilter="">All (${sigs.length})</button>` +
     types.map(t => `<button class="chip${signalFilter === t ? ' active' : ''}" type="button"
-      data-sigfilter="${esc(t)}">${esc(t)} (${sigs.filter(s => s.type === t).length})</button>`).join('');
+      data-sigfilter="${esc(t)}">${esc(t)} (${sigs.filter(s => s.category === t).length})</button>`).join('') +
+    '<span class="chip" aria-disabled="true">on-chain · Unavailable</span><span class="chip" aria-disabled="true">social · Unavailable</span>';
   document.querySelectorAll('[data-sigfilter]').forEach(b => b.onclick = () => {
-    signalFilter = b.dataset.sigfilter; renderSignals(); });
-  const shown = signalFilter ? sigs.filter(s => s.type === signalFilter) : sigs;
+    signalFilter = b.dataset.sigfilter; signalShowAll = false; renderSignals(); });
+  const filtered = signalFilter ? sigs.filter(s => s.category === signalFilter) : sigs;
+  const shown = signalShowAll ? filtered : filtered.slice(0, 6);
   $('#signalList').innerHTML = shown.length ? shown.map(sg => {
     const s = SCORED.find(x => x.slug === sg.slug);
     const [sevCls, sevLabel] = SIGNAL_SEVERITY[sg.type] || ['', 'Signal'];
@@ -390,12 +514,14 @@ function renderSignals() {
     return `<div class="panel signal ${sevCls}">
       <div class="signal-head"><span class="signal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
       <div style="flex:1;min-width:0"><div class="card-head"><h2>${esc(sg.type)} — <a href="#detail" data-detail="${sg.slug}">${esc(sg.name)}</a></h2>
-      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${sg.lifecycle.startsWith('active') ? 'Active' : 'New'}</span></span></div></div></div>
+      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${sg.lifecycle === 'active' ? 'Active' : 'New'}</span> <span class="badge">${esc(sg.category)}</span></span></div></div></div>
       <p>${esc(sg.why)}</p>
       <details class="how"><summary>Evidence</summary>
       <div class="evidence-grid">
         ${ev('Score', (sg.score?.toFixed(1) ?? 'n/a') + ' · ' + esc(s?.band ?? ''))}
-        ${ev('Coverage', sg.coverage.toFixed(0) + '%')}
+        ${ev('Coverage', sg.coverage.toFixed(0) + '% · conf. ' + sg.confidence)}
+        ${ev('Assets', esc(sg.assets.join(', ')))}
+        ${ev('Source', esc(sg.source) + ' · ' + esc((sg.detected_at||'').slice(0,16).replace('T',' ')))}
         ${ev('Breadth', (s?.factors.B?.toFixed(0) ?? 'n/a') + '%')}
         ${ev('Median 7d', fmtPct(s?.aggregate.median7d))}
       </div>
@@ -403,6 +529,9 @@ function renderSignals() {
   }).join('')
     : '<div class="panel empty-state"><img src="public/icons/empty-state.svg" width="72" height="72" alt="">' +
       '<p class="sub">No signals.</p></div>';
+  if (!signalShowAll && filtered.length > shown.length)
+    $('#signalList').innerHTML += `<button class="btn btn-ghost" type="button" id="sigMore">Show all ${filtered.length}</button>`;
+  const more = $('#sigMore'); if (more) more.onclick = () => { signalShowAll = true; renderSignals(); };
   $('#signalList').querySelectorAll('[data-detail]').forEach(a =>
     a.onclick = () => selectDetail(a.dataset.detail));
 }
@@ -427,14 +556,27 @@ function renderRotation() {
     `</tbody></table>`;
   $('#rotationTable').querySelectorAll('[data-detail]').forEach(a =>
     a.onclick = () => selectDetail(a.dataset.detail));
+  const moves = SCORED.map(x => ({ x, d: (ranks[x.slug].d30.rank && ranks[x.slug].h24.rank)
+    ? ranks[x.slug].d30.rank - ranks[x.slug].h24.rank : null })).filter(m => m.d != null)
+    .sort((a,b) => b.d - a.d);
+  const note = $('#rotationNote');
+  if (note && moves.length) note.textContent = 'Leadership: ' + moves[0].x.name + ' ▲' + moves[0].d +
+    ' (30d→24h) · ' + moves[moves.length-1].x.name + ' ▼' + Math.abs(moves[moves.length-1].d) + '.';
 }
 function renderSolana() {
   const solIds = ['solana','jupiter-exchange-solana','bonk','dogwifcoin','popcat','pyth-network','raydium'];
   const rows = solIds.map(id => META.assets[id]).filter(Boolean);
   const cat = META.categories?.['solana-ecosystem'];
   const pools = META.pools;
+  const tvl = META.providers?.defillama;
   $('#solanaBody').innerHTML = `
-  <div class="panel"><h2>Assets</h2><div class="tablewrap"><table>
+  <div class="cards"><div class="card"><div class="label">Solana TVL · DeFiLlama</div>
+    <div class="value">${tvl ? fmtUSD(tvl.solana_tvl_usd) : 'Unavailable'}</div>
+    <div class="meta">${tvl ? esc(META.providers.state) + ' · ' + timeAgo(tvl.captured_at) : ''}</div></div>
+    <div class="card"><div class="label">All-chain TVL</div>
+    <div class="value">${tvl ? fmtUSD(tvl.total_chain_tvl_usd) : 'Unavailable'}</div>
+    <div class="meta">${tvl ? tvl.chains + ' chains' : ''}</div></div></div>
+  <div class="panel"><h2>Tokens · CoinGecko</h2><div class="tablewrap"><table>
     <thead><tr><th>Asset</th><th>Price</th><th>24h</th><th>7d</th><th>Market cap</th></tr></thead><tbody>
     ${rows.map(a => `<tr><td><span class="asset-cell">${coinLogo(a, 24)}
       <span><a href="https://www.coingecko.com/en/coins/${esc(a.id)}" target="_blank" rel="noopener">${esc(a.name)}</a>
@@ -444,7 +586,7 @@ function renderSolana() {
       <td>${heatCell(a.price_change_percentage_7d_in_currency)}</td>
       <td>${fmtUSD(a.market_cap)}</td></tr>`).join('')}
     </tbody></table></div></div>
-  <div class="panel"><h2>Trending pools</h2>
+  <div class="panel"><h2>Pools · GeckoTerminal</h2>
     ${pools?.pools?.length ? `<div class="tablewrap"><table>
       <thead><tr><th>Pool</th><th>Reserve</th><th>Volume 24h</th><th>Δ 24h</th><th>Age</th></tr></thead><tbody>
       ${pools.pools.map(p => `<tr><td>${p.address
@@ -458,11 +600,11 @@ function renderSolana() {
 }
 function buildBrief(slug) {
   const s = SCORED.find(x => x.slug === slug);
-  const sigs = NRScoring.signals([s], { history: META.prior });
+  const sigs = NRScoring.signalsV2([s], { history: META.prior, detectedAt: META.observedAt });
   const top = [...s.aggregate.rows].sort((a,b) =>
     (b.asset.price_change_percentage_7d_in_currency ?? -1e9) - (a.asset.price_change_percentage_7d_in_currency ?? -1e9));
   return {
-    headline: `${s.name}: ${s.band} (${s.score?.toFixed(1) ?? 'n/a'}/100, coverage ${s.coverage.toFixed(0)}%)`,
+    headline: `${s.name}: ${s.classification} (${s.score?.toFixed(1) ?? 'n/a'}/100, confidence ${s.confidence}, coverage ${s.coverage.toFixed(0)}%)`,
     executive_summary: `Median asset ${fmtPct(s.aggregate.median24h)} (24h), ${fmtPct(s.aggregate.median7d)} (7d). ` +
       `${s.aggregate.rising24h}/${s.aggregate.valid24h} rising. Market cap ${fmtUSD(s.aggregate.marketCap)}.`,
     key_observations: [
@@ -472,14 +614,18 @@ function buildBrief(slug) {
     evidence: { score: s.score, band: s.band, factors: s.factors, coverage: s.coverage,
       median_24h: s.aggregate.median24h, median_7d: s.aggregate.median7d, median_30d: s.aggregate.median30d,
       market_cap: s.aggregate.marketCap, volume_24h: s.aggregate.volume24h, tracked_assets: s.aggregate.tracked },
+    counterevidence: [
+      `Weakest 7d: ${top[top.length-1]?.asset.name} ${fmtPct(top[top.length-1]?.asset.price_change_percentage_7d_in_currency)}`,
+      `Top-1 volume share ${s.aggregate.top1VolumeShare?.toFixed(0) ?? 'n/a'}% · dispersion IQR ${s.aggregate.dispersion7d?.toFixed(1) ?? 'n/a'} pts`,
+      ...(s.aggregate.stablecoins ? [`Stablecoins excluded from P/B/V (${s.aggregate.stableVolumeShare?.toFixed(0)}% of volume)`] : [])],
     risks: ['Descriptive only — not a prediction.',
       ...(s.factors.B != null && s.factors.B < 50 ? ['Breadth <50%: concentrated move.'] : [])],
     limitations: [`Missing: ${s.missing.join(', ') || 'none'} · coverage ${s.coverage.toFixed(0)}%.`,
       'V is a proxy. Taxonomy is curated.'],
-    sources: [`CoinGecko /coins/markets (${META.mode}, observed ${META.observedAt})`, 'Taxonomy taxonomy-v1 (curated seed)'],
+    sources: [`CoinGecko /coins/markets (${META.mode}, observed ${META.observedAt})`, 'Benchmark: BTC', 'Taxonomy taxonomy-v1 (curated seed)'],
     generated_at: new Date().toISOString(),
     generator: 'deterministic evidence summary — AI provider not configured, NOT AI-generated',
-    methodology_version: 'nr-v1',
+    methodology_version: 'nr-v2', confidence: s.confidence, classification: s.classification,
   };
 }
 function briefText(b) {
@@ -508,7 +654,7 @@ function renderBrief() {
       ${kv('Assets', ev.tracked_assets)}
     </div>
     <details class="how"><summary>Risks & limits</summary>
-      <ul>${[...b.risks, ...b.limitations].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+      <ul>${[...(b.counterevidence||[]), ...b.risks, ...b.limitations].map(x => `<li>${esc(x)}</li>`).join('')}</ul>
       <p class="meta">CoinGecko · ${esc(b.generated_at.slice(0,16).replace('T',' '))} UTC · deterministic, no AI</p></details>
     <details class="how"><summary>JSON</summary><pre>${esc(JSON.stringify(b, null, 2))}</pre></details></div>`;
 }
@@ -528,18 +674,23 @@ async function generateReport() {
   const report = {
     report_id: 'nr-' + META.observedAt.slice(0, 10) + '-' + Math.random().toString(36).slice(2, 8),
     title: 'NARRATIVE RADAR narrative momentum report',
-    methodology_version: 'nr-v1', taxonomy_version: TAX.version,
+    methodology_version: 'nr-v2', taxonomy_version: TAX.version,
     observed_at: META.observedAt, data_mode: META.mode,
     source: 'CoinGecko /coins/markets + /coins/categories + /global',
     narratives: SCORED.map(s => ({ slug: s.slug, name: s.name,
       score: s.score == null ? null : +s.score.toFixed(4), band: s.band,
+      classification: s.classification, confidence: s.confidence, trend_pct_pts: s.trend,
+      rel_7d_vs_btc_pct: s.aggregate.rel7d,
       coverage: +s.coverage.toFixed(1), factors: Object.fromEntries(
         Object.entries(s.factors).map(([k, v]) => [k, v == null ? null : +v.toFixed(4)])),
       breadth_24h: s.factors.B == null ? null : +s.factors.B.toFixed(2),
       median_7d_pct: s.aggregate.median7d, market_cap_usd: s.aggregate.marketCap,
       volume_24h_usd: s.aggregate.volume24h, tracked_assets: s.aggregate.tracked })),
-    signals: NRScoring.signals(SCORED, { history: META.prior })
-      .map(sg => ({ slug: sg.slug, type: sg.type, why: sg.why })),
+    signals: NRScoring.signalsV2(SCORED, { history: META.prior, detectedAt: META.observedAt })
+      .map(sg => ({ slug: sg.slug, category: sg.category, type: sg.type, why: sg.why,
+        confidence: sg.confidence, source: sg.source })),
+    providers: { defillama: META.providers?.defillama || null,
+      fear_greed: META.providers?.fearGreed || null, state: META.providers?.state || 'Unavailable' },
     disclaimer: 'Descriptive analytics, not financial advice. Missing factors excluded + renormalized.',
   };
   const canonical = NRScoring.canonicalize(report);
@@ -685,6 +836,10 @@ async function init() {
 $('#refreshBtn').onclick = refresh;
 $('#search').oninput = renderDiscovery;
 $('#bandFilter').onchange = renderDiscovery;
+$('#classFilter').onchange = renderDiscovery;
+$('#minMcap').onchange = renderDiscovery;
+$('#minBreadth').onchange = renderDiscovery;
+$('#timeframe').onchange = renderDiscovery;
 $('#sortBy').onchange = renderDiscovery;
 $('#detailSelect').onchange = renderDetail;
 $('#briefBtn').onclick = renderBrief;

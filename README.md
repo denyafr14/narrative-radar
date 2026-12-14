@@ -10,12 +10,16 @@ hackathon (Analytics, Data & Media track), built during the hackathon
 (1-15 Dec 2026). It scores 12 curated narratives (AI & Agents, DePIN, RWA,
 DeFi, Meme, Gaming, L1, L2, Infra/Oracles, Payments & Stablecoins, Privacy,
 Storage; 72 assets) from real CoinGecko data with an explainable momentum
-score, breadth/contribution analysis, rule-based early signals, Solana DEX
-evidence (GeckoTerminal), a deterministic structured brief, and Solana
+score (nr-v2: relative performance vs BTC, stablecoin-excluded volume/
+breadth, Strength != Confidence != Coverage, classification labels),
+breadth/contribution analysis, grouped rule-based signals, Solana DEX
+evidence (GeckoTerminal) + DeFiLlama TVL + Alternative.me Fear & Greed,
+a deterministic structured brief, and Solana
 Devnet report attestation (canonical JSON -> SHA-256 -> Memo).
 
-Scores, bands and signals are computed by this project (methodology
-`nr-v1`), not CoinGecko fields. Descriptive analytics only, not financial
+Scores, bands, classifications and signals are computed by this project
+(methodology `nr-v2`; `nr-v1` kept as baseline in code/tests), not
+CoinGecko fields. Descriptive analytics only, not financial
 advice.
 
 ![Narrative Radar overview](docs/screenshots/desktop-overview.png)
@@ -49,7 +53,7 @@ advice.
 ```bash
 python3 server.py 8787        # static app + /api proxy (key from env only)
 # open http://127.0.0.1:8787/
-node --test tests/scoring.test.js
+node --test tests/scoring.test.js tests/worker.test.js
 python3 scripts/capture-snapshot.py   # refresh bundled real-data snapshot
 ```
 No build step, no npm installs.
@@ -79,4 +83,10 @@ engine (`lib/scoring.js`, browser + Node) + optional Cloudflare Worker
 proxy (`backend/worker.js`, whitelisted routes, cache, rate limit,
 `/api/health`). Deviation from the handoff kit's Next.js/Supabase/Netlify
 stack is recorded honestly in `PROJECT_AUDIT.md`.
-Methodology: `docs/scoring-methodology.md`. Design references (template inspiration + licenses): `docs/DESIGN_REFERENCES.md`. Limitations: `KNOWN_ISSUES.md`.
+Methodology: `docs/scoring-methodology.md`. Audit: `docs/BASELINE_AUDIT.md`,
+`docs/ARCHITECTURE_MAP.md`, `docs/DATA_SOURCE_AUDIT.md`,
+`docs/TECHNICAL_DEBT.md`, `docs/IMPLEMENTATION_ROADMAP.md`,
+`docs/DATABASE_DESIGN.md` (+ `db/migrations/0001_init.sql`, not applied).
+Scheduled history: `.github/workflows/snapshot.yml` (6h) refreshes the
+snapshot and appends `data/history.jsonl` — real observations only,
+labelled with their start; no backfilled history. Design references (template inspiration + licenses): `docs/DESIGN_REFERENCES.md`. Limitations: `KNOWN_ISSUES.md`.
