@@ -942,11 +942,11 @@ function setActiveNav(id) {
   });
 }
 let suppressHash = false;
-function goToSection(id, push = true) {
+function goToSection(id, push = true, behavior) {
   const el = document.getElementById(id); if (!el) return;
   const y = el.getBoundingClientRect().top + scrollY - navOffset();
   scrollTo({ top: Math.max(0, y),
-    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    behavior: behavior || (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth') });
   if (push && location.hash !== '#' + id) { suppressHash = true; location.hash = id;
     setTimeout(() => { suppressHash = false; }, 50); }
   setActiveNav(id);
@@ -1046,8 +1046,15 @@ async function init() {
     $('#detailSelect').innerHTML = opts; $('#briefSelect').innerHTML = opts;
     renderDetail();
     const deep = location.hash.slice(1);
-    if (deep && document.getElementById(deep)) requestAnimationFrame(() => goToSection(deep, false));
-    else setActiveNav('overview');
+    if (deep && document.getElementById(deep)) {
+      /* Instant (not smooth) + one re-assert: on slow loads, late image/font
+         layout shifts can strand a smooth scroll mid-page. */
+      requestAnimationFrame(() => goToSection(deep, false, 'auto'));
+      setTimeout(() => { if (location.hash === '#' + deep) {
+        const top = document.getElementById(deep).getBoundingClientRect().top;
+        if (Math.abs(top - navOffset()) > 24) goToSection(deep, false, 'auto');
+      } }, 900);
+    } else setActiveNav('overview');
   } catch (e) {
     $('#freshness').textContent = 'Load failed';
     $('#dataStatus').innerHTML = '<p class="sub">Load failed: ' + esc(e.message) + '</p>';
