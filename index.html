@@ -13,14 +13,15 @@
 <meta property="og:title" content="NARRATIVE RADAR — See the narrative before the market sees it">
 <meta property="og:description" content="Which crypto narratives are gaining momentum — with the evidence shown. 12 narratives, 72 verified assets, live CoinGecko data, Solana report attestation.">
 <meta property="og:url" content="https://denyafr14.github.io/narrative-radar/">
-<meta property="og:image" content="https://denyafr14.github.io/narrative-radar/public/og/og-image.svg">
+<meta property="og:image" content="https://denyafr14.github.io/narrative-radar/public/og/og-image.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="NARRATIVE RADAR">
 <meta name="twitter:description" content="See the narrative before the market sees it. Explainable narrative momentum from live CoinGecko data.">
-<meta name="twitter:image" content="https://denyafr14.github.io/narrative-radar/public/og/og-image.svg">
+<meta name="twitter:image" content="https://denyafr14.github.io/narrative-radar/public/og/og-image.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="public/generated/hero-radar.webp" fetchpriority="high">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -51,22 +52,9 @@
 
     <section id="overview" class="panel-section" aria-labelledby="overview-h">
       <div class="hero">
-        <div class="hero-radar" aria-hidden="true">
-          <svg viewBox="0 0 120 120" class="radar-svg">
-            <circle cx="60" cy="60" r="54" class="radar-ring"/>
-            <circle cx="60" cy="60" r="36" class="radar-ring dim"/>
-            <circle cx="60" cy="60" r="18" class="radar-ring dim"/>
-            <line x1="60" y1="6" x2="60" y2="114" class="radar-cross"/>
-            <line x1="6" y1="60" x2="114" y2="60" class="radar-cross"/>
-            <g class="radar-sweep">
-              <path d="M60 60 L60 6 A54 54 0 0 1 98.2 21.8 Z" class="radar-beam"/>
-              <line x1="60" y1="60" x2="98.2" y2="21.8" class="radar-edge"/>
-            </g>
-            <circle cx="86" cy="40" r="4" class="radar-dot cyan"/>
-            <circle cx="40" cy="82" r="3" class="radar-dot"/>
-            <circle cx="60" cy="60" r="3.4" class="radar-dot"/>
-          </svg>
-        </div>
+        <img class="hero-art" src="public/generated/hero-radar.webp" alt="" aria-hidden="true"
+          width="1600" height="900" fetchpriority="high" decoding="async">
+        <div class="hero-shade" aria-hidden="true"></div>
         <div class="hero-text">
           <p class="eyebrow"><span class="sec-num">01</span> Overview</p>
           <h1 id="overview-h">See the <span class="grad">narrative</span> before the market sees it.</h1>
@@ -86,8 +74,14 @@
     </section>
 
     <section id="discovery" class="panel-section" aria-labelledby="discovery-h">
-      <p class="eyebrow"><span class="sec-num">02</span> Discovery</p>
-      <h1 id="discovery-h">Discovery</h1>
+      <div class="section-banner reveal">
+        <img src="public/generated/constellation.webp" alt="" aria-hidden="true" width="1400" height="600" loading="lazy" decoding="async">
+        <div class="banner-shade" aria-hidden="true"></div>
+        <div class="banner-text">
+          <p class="eyebrow"><span class="sec-num">02</span> Discovery</p>
+          <h1 id="discovery-h">Discovery</h1>
+        </div>
+      </div>
       <div class="controls">
         <input id="search" type="search" placeholder="Search narratives or assets" aria-label="Search narratives or assets">
         <select id="bandFilter" aria-label="Filter by band">
@@ -130,9 +124,15 @@
     </section>
 
     <section id="signals" class="panel-section" aria-labelledby="signals-h">
-      <p class="eyebrow"><span class="sec-num">04</span> Signals</p>
-      <h1 id="signals-h">Signals</h1>
-      <p class="sub small">Rule-based · on-chain/social: Unavailable</p>
+      <div class="section-banner reveal">
+        <img src="public/generated/signal-pulse.webp" alt="" aria-hidden="true" width="1400" height="600" loading="lazy" decoding="async">
+        <div class="banner-shade" aria-hidden="true"></div>
+        <div class="banner-text">
+          <p class="eyebrow"><span class="sec-num">04</span> Signals</p>
+          <h1 id="signals-h">Signals</h1>
+        <p class="sub small">Rule-based · on-chain/social: Unavailable</p>
+        </div>
+      </div>
       <div id="signalSummary" class="controls" role="group" aria-label="Filter signals by type"></div>
       <div id="signalList"></div>
     </section>
@@ -148,14 +148,26 @@
     </section>
 
     <section id="solana" class="panel-section" aria-labelledby="solana-h">
-      <p class="eyebrow"><span class="sec-num">06</span> Solana</p>
-      <h1 id="solana-h">Solana</h1>
+      <div class="section-banner reveal">
+        <img src="public/generated/solana-liquidity.webp" alt="" aria-hidden="true" width="1400" height="600" loading="lazy" decoding="async">
+        <div class="banner-shade" aria-hidden="true"></div>
+        <div class="banner-text">
+          <p class="eyebrow"><span class="sec-num">06</span> Solana</p>
+          <h1 id="solana-h">Solana</h1>
+        </div>
+      </div>
       <div id="solanaBody"></div>
     </section>
 
     <section id="brief" class="panel-section" aria-labelledby="brief-h">
-      <p class="eyebrow"><span class="sec-num">07</span> Brief</p>
-      <h1 id="brief-h">Brief</h1>
+      <div class="section-banner banner-slim reveal">
+        <img src="public/generated/signal-pulse.webp" alt="" aria-hidden="true" width="1400" height="600" loading="lazy" decoding="async">
+        <div class="banner-shade" aria-hidden="true"></div>
+        <div class="banner-text">
+          <p class="eyebrow"><span class="sec-num">07</span> Brief</p>
+          <h1 id="brief-h">Brief</h1>
+        </div>
+      </div>
       <p class="sub small"><span class="badge badge-warn">Deterministic · no AI</span></p>
       <div class="controls">
         <select id="briefSelect" aria-label="Select narrative for brief"></select>

@@ -411,3 +411,98 @@ ul.tight li{margin:2px 0}
 .chip[aria-disabled="true"]{opacity:.55;cursor:default}
 .controls select{max-width:100%}
 @media(max-width:640px){.why-grid{grid-template-columns:1fr}.controls select{flex:1 1 42%}}
+
+/* ---------- generated artwork integration (2026-12-14) ----------
+   AI-generated in-house assets in public/generated/: hero radar core,
+   narrative constellation, Solana liquidity, signal pulse. Decorative. */
+.hero{padding:0;min-height:340px;align-items:stretch}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:72% 50%;transform:scale(1.08);will-change:transform}
+.hero-shade{position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(6,9,17,.96) 0%,rgba(6,9,17,.88) 34%,rgba(6,9,17,.42) 62%,rgba(6,9,17,.08) 100%),
+    linear-gradient(0deg,rgba(6,9,17,.72),transparent 46%)}
+.hero::after{display:none}
+.hero-text{position:relative;z-index:2;padding:42px 44px;max-width:760px;
+  display:flex;flex-direction:column;justify-content:center}
+.hero h1{text-shadow:0 2px 24px rgba(0,0,0,.55)}
+.hero .sub{color:#C7D3E6;text-shadow:0 1px 12px rgba(0,0,0,.7)}
+.takeaway{background:rgba(8,13,24,.62);border:1px solid rgba(150,190,240,.28);
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  box-shadow:0 16px 36px -16px rgba(0,0,0,.8),inset 0 1px 0 rgba(220,238,255,.14)}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 42%,rgba(140,230,255,.10) 50%,transparent 58%);
+  background-size:240% 100%;animation:heroShimmer 9s ease-in-out infinite}
+@keyframes heroShimmer{0%,100%{background-position:120% 0}50%{background-position:-40% 0}}
+
+/* section banners */
+.section-banner{position:relative;overflow:hidden;border-radius:20px;margin-bottom:18px;
+  min-height:158px;display:flex;align-items:flex-end;isolation:isolate;
+  border:1px solid rgba(120,160,220,.22);
+  box-shadow:0 24px 48px -24px rgba(0,0,0,.8),inset 0 1px 0 rgba(210,230,255,.10)}
+.section-banner>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  object-position:68% 50%;z-index:0;transform:scale(1.04);transition:transform 1.2s ease}
+.section-banner.in>img{transform:scale(1)}
+.banner-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(90deg,rgba(6,9,17,.94) 0%,rgba(6,9,17,.78) 38%,rgba(6,9,17,.25) 72%,rgba(6,9,17,.10) 100%),
+    linear-gradient(0deg,rgba(6,9,17,.78),transparent 55%)}
+.banner-text{position:relative;z-index:2;padding:24px 28px}
+.banner-text h1{margin:0;text-shadow:0 2px 20px rgba(0,0,0,.6)}
+.banner-text .sub{margin:6px 0 0;color:#C7D3E6;text-shadow:0 1px 10px rgba(0,0,0,.75)}
+.banner-slim{min-height:104px}
+.banner-slim .banner-text{padding:18px 28px}
+.reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+
+/* narrative card header art: distinct constellation crop per slug */
+.card-art{position:absolute;inset:0 0 auto 0;height:92px;z-index:0;overflow:hidden;
+  border-radius:var(--radius) var(--radius) 0 0}
+.card-art-img{position:absolute;inset:0;background-image:url("public/generated/constellation.webp");
+  background-repeat:no-repeat;transform:scale(1.02);transition:transform .6s ease}
+.narr-card:hover .card-art-img{transform:scale(1.10)}
+.card-art-shade{position:absolute;inset:0;
+  background:
+    linear-gradient(90deg,rgba(7,10,18,.82),rgba(7,10,18,.34) 55%,rgba(7,10,18,.18)),
+    linear-gradient(0deg,var(--panel) 2%,rgba(16,24,39,.55) 42%,transparent 78%)}
+.card-head-art{position:relative;z-index:2;min-height:52px;align-items:flex-start}
+.card-head-art h3{text-shadow:0 2px 14px rgba(0,0,0,.8);max-width:78%}
+.card-head-art .card-rank{background:rgba(7,11,20,.62);backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);border-color:rgba(160,195,240,.32)}
+.narr-card::after{top:58px;z-index:0}
+.narr-card .gauge-wrap{margin-top:16px}
+.narr-card .gauge{border-radius:50%;background:radial-gradient(circle,rgba(9,14,25,.92) 58%,transparent 72%)}
+
+/* detail hero strip */
+.detail-panel{overflow:hidden}
+.detail-hero{position:relative;margin:-22px -22px 18px;padding:26px 28px 20px;overflow:hidden;isolation:isolate}
+.detail-hero-img{position:absolute;inset:0;z-index:0;background-size:190% auto!important;
+  background-image:url("public/generated/constellation.webp");background-repeat:no-repeat}
+.detail-hero-shade{position:absolute;inset:0;z-index:1;
+  background:
+    linear-gradient(90deg,rgba(6,9,17,.90),rgba(6,9,17,.48) 48%,rgba(6,9,17,.14)),
+    linear-gradient(0deg,var(--panel) 1%,rgba(16,24,39,.30) 46%,transparent 80%)}
+.detail-hero-text{position:relative;z-index:2}
+.detail-hero-text h2{text-shadow:0 2px 16px rgba(0,0,0,.75)}
+.detail-hero-text .score{text-shadow:0 2px 18px rgba(0,0,0,.7)}
+.detail-hero-text .meta{color:#C7D3E6}
+
+@media(prefers-reduced-motion:reduce){
+  .hero::before{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .section-banner>img,.card-art-img{transition:none}
+  .narr-card:hover .card-art-img{transform:scale(1.02)}
+}
+@media(max-width:900px){
+  .hero{min-height:0}
+  .hero-art{object-position:78% 50%}
+  .hero-shade{background:
+    linear-gradient(90deg,rgba(6,9,17,.94),rgba(6,9,17,.78) 55%,rgba(6,9,17,.38)),
+    linear-gradient(0deg,rgba(6,9,17,.82),transparent 52%)}
+  .hero-text{padding:30px 24px}
+  .section-banner{min-height:118px;border-radius:16px}
+  .section-banner>img{object-position:74% 50%}
+  .banner-text{padding:18px 20px}
+  .banner-slim{min-height:92px}
+  .detail-hero{margin:-17px -17px 16px;padding:22px 20px 16px}
+}

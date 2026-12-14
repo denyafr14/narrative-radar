@@ -17,6 +17,14 @@ const bandCls = (b) => /Strong|Exceptional/.test(b) ? 'band-strong' : b === 'Neu
 const fillCls = (b) => /Strong|Exceptional/.test(b) ? 'fill-strong' : b === 'Neutral' ? 'fill-neutral' : 'fill-weak';
 const bandBadge = (b) => 'badge badge-' + bandCls(b);
 const accentCls = (b) => 'accent-' + bandCls(b).replace('band-','');
+/* Distinct crops of the generated constellation artwork per narrative slug:
+   [background-position-x %, y %, background-size %]. Decorative only. */
+const ART_POS = { 'ai-agents':[6,16,270], 'depin':[32,74,310], 'rwa':[58,22,260],
+  'defi':[84,64,300], 'meme':[18,88,330], 'gaming':[46,42,280], 'layer1':[72,10,250],
+  'layer2':[94,86,320], 'infra-oracles':[40,8,290], 'payments':[64,92,270],
+  'privacy':[12,52,300], 'storage':[88,34,260] };
+const artStyle = (slug) => { const a = ART_POS[slug] || [50,50,280];
+  return `background-position:${a[0]}% ${a[1]}%;background-size:${a[2]}% auto`; };
 function scoreGauge(s) {
   const v = s.score == null ? 0 : Math.max(0, Math.min(100, s.score));
   const r = 38, c = 2 * Math.PI * r;
@@ -320,7 +328,8 @@ function renderDiscovery() {
     const tc = topContributor(s);
     return `<article class="narr-card ${accentCls(s.band)}" data-slug="${s.slug}" data-rank="${rankOf[s.slug]}" tabindex="0" role="button"
       aria-label="${esc(s.name)}, rank ${rankOf[s.slug]}, score ${s.score?.toFixed(1)}, ${esc(s.band)}. Activate for detail.">
-      <div class="card-head"><h3>${esc(s.name)}</h3><span class="card-rank">#${rankOf[s.slug]}</span></div>
+      <div class="card-art" aria-hidden="true"><div class="card-art-img" style="${artStyle(s.slug)}"></div><div class="card-art-shade"></div></div>
+      <div class="card-head card-head-art"><h3>${esc(s.name)}</h3><span class="card-rank">#${rankOf[s.slug]}</span></div>
 
       <div class="gauge-wrap">${scoreGauge(s)}
         <div class="gauge-side"><span class="${bandBadge(s.band)}">${esc(s.classification)}</span>
@@ -426,13 +435,17 @@ function renderDetail() {
     aria-label="Sort by ${label}">${label}${detailSort === k ? ' ↓' : ''}</button>`;
   const kv = (k, v) => `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div></div>`;
   $('#detailBody').innerHTML = `
-  <div class="panel">
+  <div class="panel detail-panel">
+    <div class="detail-hero"><div class="detail-hero-img" aria-hidden="true" style="${artStyle(s.slug)}"></div>
+    <div class="detail-hero-shade" aria-hidden="true"></div>
+    <div class="detail-hero-text">
     <div class="card-head"><h2 style="font-size:20px">${esc(s.name)}</h2>
       <span><span class="${bandBadge(s.band)}">${esc(s.classification)}</span>
       <span class="badge">conf. ${s.confidence}</span>
       <span class="badge">${META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live'}</span></span></div>
     <div class="score-row"><span class="score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span>
       <span class="meta">/ 100 · ${s.coverage.toFixed(0)}% coverage${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span></div>
+    </div></div>
     ${bigChart(s)}
     ${(() => { const drivers = [['P',s.factors.P],['V',s.factors.V],['B',s.factors.B]]
         .filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
@@ -821,8 +834,31 @@ async function refresh() {
   $('#freshness').textContent = 'Loading…';
   try { await loadData(true); } finally { btn.disabled = false; icon.classList.remove('spinning'); }
 }
+function initArtMotion() {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const banners = document.querySelectorAll('.reveal');
+  if (reduced || !('IntersectionObserver' in window)) {
+    banners.forEach(b => b.classList.add('in')); return;
+  }
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); obs.unobserve(en.target); } });
+  }, { rootMargin: '0px 0px -8% 0px' });
+  banners.forEach(b => obs.observe(b));
+  const art = document.querySelector('.hero-art');
+  if (art) {
+    let ticking = false;
+    addEventListener('scroll', () => {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(() => {
+        const y = Math.min(scrollY, 600);
+        art.style.transform = `scale(1.08) translateY(${y * 0.06}px)`;
+        ticking = false;
+      });
+    }, { passive: true });
+  }
+}
 async function init() {
-  showSkeletons(); initNavHighlight();
+  showSkeletons(); initNavHighlight(); initArtMotion();
   try {
     await loadData(false);
     const opts = SCORED.map(s => `<option value="${s.slug}">${esc(s.name)}</option>`).join('');

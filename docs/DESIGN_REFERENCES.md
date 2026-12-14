@@ -55,3 +55,17 @@ license notice must be added here and in the file that contains it.
 - Accessibility: body text contrast ≥ 4.5:1 on panel surfaces, visible
   focus, `prefers-reduced-motion` disables sweep/hover motion, tap targets
   ≥ 40px, mobile 390px without horizontal overflow.
+
+## Generated artwork (2026-12-14)
+
+After user feedback that the surface still read as a generic template, four
+AI-generated in-house artworks were created and integrated as the product's
+visual identity (no text or logos in the artwork, decorative `alt=""`):
+`public/generated/hero-radar.webp` (3D glass radar core, hero background),
+`constellation.webp` (12 sector clusters; Discovery banner + distinct
+per-narrative card-header crops + Detail backdrop),
+`solana-liquidity.webp` (Solana banner), `signal-pulse.webp`
+(Signals/Brief banners). Optimized WebP (1600/1400px, q80, 60–107 KB each);
+OG/Twitter image derived from the hero as 1200×630 JPEG. Banners lazy-load,
+hero is preloaded with `fetchpriority=high`; motion (hero parallax/shimmer,
+banner reveal, card-art hover) is disabled under `prefers-reduced-motion`.

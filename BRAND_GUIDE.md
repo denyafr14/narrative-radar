@@ -6,7 +6,11 @@ Tagline: **See the narrative before the market sees it.**
 - `public/brand/app-icon.svg`, `public/brand/favicon.svg` (tiny-size, heavier strokes)
 - `public/brand/radar-mark-mono-white.svg`, `radar-mark-mono-dark.svg`
 - `public/icons/radar-loader.svg` (animated sweep), `public/icons/empty-state.svg`
-- `public/og/og-image.svg` 1200x630 social preview
+- `public/og/og-image.jpg` 1200x630 social preview (derived from hero artwork)
+- `public/generated/hero-radar.webp` AI-generated in-house 2026-12-14 (hero artwork)
+- `public/generated/constellation.webp` AI-generated in-house 2026-12-14 (Discovery banner, card header crops, Detail backdrop)
+- `public/generated/solana-liquidity.webp` AI-generated in-house 2026-12-14 (Solana banner)
+- `public/generated/signal-pulse.webp` AI-generated in-house 2026-12-14 (Signals/Brief banners)
 - `docs/screenshots/` real app screenshots (never faked)
 ## Palette
 Background #080B12 · Secondary #0D1220 · Panel #111827 · Elevated #151F30 ·
