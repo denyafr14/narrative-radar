@@ -8,7 +8,7 @@
 | KI-5 | Medium | Wallet signAndSendTransaction with raw serialized tx may be rejected by some wallets | Honest error + memo shown for manual attestation; verify path independent | Open, untested with real wallet |
 | KI-6 | Low | Public API rate limits may force snapshot mode | Stale badge + capture time shown | Mitigated |
 | KI-7 | Info | No AI provider configured | Deterministic brief, clearly labelled | By design |
-| KI-8 | Info | Demo video predates 2026-12-14 quality pass; UI changed materially | Re-record video from live site before submitting | Open |
+| KI-8 | Info | Demo video predates 2026-12-14 overhaul + artwork + audit pass; UI changed materially | Re-record video from live site before submitting | Open |
 | KI-9 | Low | Coin logos hotlink CoinGecko image CDN (small variant); slow/blocked CDN leaves a gap | onerror removes the img; name/symbol always shown | Mitigated |
 | KI-10 | Medium | No Supabase/DB credentials; DB design + migration only, not applied | Static snapshot + history.jsonl via GitHub Actions | Blocked on credentials |
 | KI-11 | Medium | Social/on-chain providers (LunarCrush/Santiment/Helius/Dune) need keys | Labelled Unavailable in UI, never faked | Blocked on keys |

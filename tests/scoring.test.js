@@ -166,3 +166,35 @@ test('winsorize + quantile', () => {
   assert.deepStrictEqual(S.winsorize([-100, 0, 100], -10, 10), [-10, 0, 10]);
   assert.strictEqual(S.quantile([1,2,3,4], 0.5), 2.5);
 });
+test('insightLine: one deterministic sentence from evidence', () => {
+  const mk = (f, cls, extra={}) => ({ score: 65, factors: f, classification: cls,
+    trend: extra.trend ?? 0, missing: ['O'],
+    aggregate: { rel7d: extra.rel7d ?? 1.2, median7d: 2, rising24h: 4, valid24h: 6,
+      top1VolumeShare: extra.top1 ?? 30 } });
+  assert.match(S.insightLine(mk({P:50,V:20,B:80}, 'Strong')), /Breadth strong, volume quiet/);
+  assert.match(S.insightLine(mk({P:50,V:90,B:30}, 'Stable')), /Volume loud, breadth narrow/);
+  assert.match(S.insightLine(mk({P:80,V:50,B:80}, 'Strong')), /Beating BTC, broadly/);
+  assert.match(S.insightLine(mk({P:20,V:50,B:80}, 'Stable')), /Lagging BTC/);
+  assert.match(S.insightLine(mk({P:50,V:50,B:60}, 'Emerging', {trend: 30})), /Rising fast/);
+  assert.strictEqual(S.insightLine({ score: null, factors: {}, aggregate: {} }),
+    'Insufficient evidence — score withheld, not estimated.');
+  const tax = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'taxonomy.json'), 'utf8'));
+  const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'snapshot.json'), 'utf8'));
+  const v2 = S.scoreAllV2(tax.narratives, snap.assets, { freshnessHours: 1 });
+  v2.forEach(s => { const line = S.insightLine(s);
+    assert.ok(line.endsWith('.') && line.split(' ').length <= 13, s.slug + ': ' + line); });
+});
+test('classificationReason + storyParagraph + quickInsights', () => {
+  const s = { score: 55, classification: 'Emerging', trend: 30, confidence: 70,
+    factors: { P: 60, V: 40, B: 67 }, missing: ['O'],
+    aggregate: { rel7d: 1.5, median7d: 3.2, rising24h: 4, valid24h: 6, top1VolumeShare: 80 } };
+  assert.match(S.classificationReason(s), /^Emerging: score 55\.0 · trend \+30/);
+  assert.match(S.storyParagraph(s), /top-1 = 80% of volume/);
+  const scored = [ { name:'A', slug:'a', score:70, classification:'Strong', confidence:80, factors:{B:80} },
+    { name:'B', slug:'b', score:30, classification:'Declining', confidence:60, factors:{B:20} } ];
+  const ranks = { a:{d30:{rank:5},h24:{rank:1}}, b:{d30:{rank:1},h24:{rank:6}} };
+  const qi = S.quickInsights(scored, ranks);
+  assert.strictEqual(qi.length, 3);
+  assert.match(qi[0], /Leader A/); assert.match(qi[1], /Watch A ▲4/);
+  assert.match(qi[2], /Weakest B .* breadth 50%/);
+});

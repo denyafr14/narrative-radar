@@ -63,6 +63,7 @@
         </div>
       </div>
       <div id="globalCards" class="cards" aria-label="Global market metrics"></div>
+      <div id="quickInsights" class="quick-insights" aria-label="What to watch today"></div>
       <div class="grid2">
         <div class="panel"><h2>Ranked</h2><div id="rankBars"></div></div>
         <div>
@@ -110,7 +111,16 @@
           <option value="name">Name</option>
         </select>
       </div>
-      <p id="discoveryCount" class="meta" aria-live="polite"></p>
+      <div class="discovery-meta"><p id="discoveryCount" class="meta" aria-live="polite"></p>
+      <div class="metric-legend" aria-label="Metric definitions">
+        <button type="button" class="info-dot" data-tip="P — performance percentile, median 7d vs BTC">P ⓘ</button>
+        <button type="button" class="info-dot" data-tip="V — volume intensity ex-stablecoin (proxy)">V ⓘ</button>
+        <button type="button" class="info-dot" data-tip="B — breadth: % tracked assets rising 24h">B ⓘ</button>
+        <button type="button" class="info-dot" data-tip="Strength — nr-v2 score 0–100">Strength ⓘ</button>
+        <button type="button" class="info-dot" data-tip="Confidence — how much to trust the score">Confidence ⓘ</button>
+        <button type="button" class="info-dot" data-tip="Coverage — % factor weight available; missing excluded">Coverage ⓘ</button>
+        <button type="button" class="info-dot" data-tip="Class — Emerging…Declining from score + trend">Class ⓘ</button>
+      </div></div>
       <div id="narrativeGrid" class="narr-grid"></div>
       <div id="compareBox" class="panel" hidden><h2>Compare</h2><div id="compareTable" class="tablewrap"></div></div>
     </section>
@@ -130,7 +140,6 @@
         <div class="banner-text">
           <p class="eyebrow"><span class="sec-num">04</span> Signals</p>
           <h1 id="signals-h">Signals</h1>
-        <p class="sub small">Rule-based · on-chain/social: Unavailable</p>
         </div>
       </div>
       <div id="signalSummary" class="controls" role="group" aria-label="Filter signals by type"></div>
@@ -142,9 +151,8 @@
       <h1 id="rotation-h">Rotation</h1>
       <p class="sub small">Relative strength — not capital flow.</p>
       <p id="rotationNote" class="meta"></p>
-      <div class="panel"><div id="rotationTable" class="tablewrap"></div>
-      <div class="legend" aria-hidden="true"><span>Weaker</span><span class="legend-bar"></span><span>Stronger</span>
-        <span class="meta">percentile · rank</span></div></div>
+      <div class="panel"><div id="rotationBump"></div><div id="rotationTable" class="tablewrap"></div>
+      <div class="legend" aria-hidden="true"><span>−</span><span class="legend-bar"></span><span>+</span></div></div>
     </section>
 
     <section id="solana" class="panel-section" aria-labelledby="solana-h">
@@ -172,7 +180,9 @@
       <div class="controls">
         <select id="briefSelect" aria-label="Select narrative for brief"></select>
         <button id="briefBtn" class="btn" type="button">Generate</button>
-        <button id="briefCopyBtn" class="btn btn-ghost" type="button" disabled>Copy</button></div>
+        <button id="briefCopyBtn" class="btn btn-ghost" type="button" disabled>Copy</button>
+        <button id="briefMdBtn" class="btn btn-ghost" type="button" disabled>Markdown</button>
+        <button id="briefXBtn" class="btn btn-ghost" type="button" disabled>X post</button></div>
       <div id="briefBody"><div class="panel empty-state"><img src="public/icons/empty-state.svg" width="72" height="72" alt="">
         <p class="sub">Pick a narrative.</p></div></div>
     </section>
@@ -180,7 +190,6 @@
     <section id="reports" class="panel-section" aria-labelledby="reports-h">
       <p class="eyebrow"><span class="sec-num">08</span> Reports</p>
       <h1 id="reports-h">Reports</h1>
-      <p class="sub small">Hash a report. Attest it on Solana Devnet.</p>
       <ol class="steps">
         <li class="step" id="step1"><div class="step-head"><span class="step-num">1</span><h2>Generate</h2></div>
           <button id="reportBtn" class="btn" type="button">Generate</button>
@@ -221,6 +230,17 @@
       TVL <a href="https://defillama.com" target="_blank" rel="noopener">DeFiLlama</a> · Not financial advice · <a href="https://github.com/denyafr14/narrative-radar" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </main>
+</div>
+<nav class="bottomnav" aria-label="Primary">
+  <a href="#overview"><span aria-hidden="true">◎</span>Overview</a>
+  <a href="#discovery"><span aria-hidden="true">▦</span>Discovery</a>
+  <a href="#signals"><span aria-hidden="true">⚡</span>Signals</a>
+  <a href="#solana"><span aria-hidden="true">≡</span>Solana</a>
+  <button type="button" id="moreBtn" aria-expanded="false" aria-controls="moreSheet"><span aria-hidden="true">•••</span>More</button>
+</nav>
+<div id="moreSheet" class="more-sheet" hidden>
+  <a href="#detail">Detail</a><a href="#rotation">Rotation</a><a href="#brief">Brief</a>
+  <a href="#reports">Reports</a><a href="#method">Method</a>
 </div>
 <script src="config.js"></script>
 <script src="lib/scoring.js"></script>

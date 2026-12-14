@@ -227,7 +227,7 @@ function bigChart(s) {
   const Y = v => padT + (max-v)/span*(h-padT-padB);
   const line = pts.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
   const col = idx.changePct >= 0 ? 'var(--pos)' : 'var(--neg)';
-  return `<svg class="big-chart" viewBox="0 0 ${w} ${h}" role="img"
+  return `<div class="chart-wrap"><svg class="big-chart" viewBox="0 0 ${w} ${h}" data-points="${pts.map(v=>v.toFixed(2)).join(',')}" role="img"
       aria-label="7 day median index, ${fmtPct(idx.changePct)}, ${idx.assets} assets">
     <line x1="${padL}" y1="${Y(100)}" x2="${w-padR}" y2="${Y(100)}" class="chart-base"/>
     <text x="2" y="${Y(max)+4}" class="chart-label">${max.toFixed(1)}</text>
@@ -238,12 +238,14 @@ function bigChart(s) {
     ${pts.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="7" fill="transparent"><title>index ${v.toFixed(2)}</title></circle>`).join('')}
     <text x="${padL}" y="${h-6}" class="chart-label">7d ago</text>
     <text x="${w-padR}" y="${h-6}" class="chart-label" text-anchor="end">now · ${fmtPct(idx.changePct)}</text></svg>
-    <p class="meta">7d index · CoinGecko · ${META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live'}</p>`;
+    <span class="chart-tip" hidden></span></div>
+    <p class="meta">7d index · CoinGecko · ${META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live'} · hover for values</p>`;
 }
 function rankList(el, rows) {
   el.innerHTML = rows.map(s => `<div class="score-row" style="justify-content:space-between;margin:4px 0">
     <span><a href="#detail" data-detail="${s.slug}">${esc(s.name)}</a></span>
-    <span class="score ${bandCls(s.band)}" style="font-size:21px">${s.score?.toFixed(1) ?? 'n/a'}</span></div>`).join('');
+    <span class="score ${bandCls(s.band)}" style="font-size:21px">${s.score?.toFixed(1) ?? 'n/a'}</span></div>
+    <div class="mini-track" style="margin:-2px 0 8px"><div class="mini-fill" style="width:${s.score ?? 0}%"></div></div>`).join('');
   el.querySelectorAll('[data-detail]').forEach(a => a.onclick = () => selectDetail(a.dataset.detail));
 }
 function renderOverview() {
@@ -266,23 +268,31 @@ function renderOverview() {
       'breadth ' +
       Math.round(SCORED.reduce((a,x)=>a+(x.factors.B||0),0)/SCORED.length) + '%'],
     ['Signals', NRScoring.signalsV2(SCORED, {history: META.prior}).length,
-      '<a href="#signals">View</a>'],
+      ''],
   ];
   $('#globalCards').innerHTML = cards.map(([l,v,s]) =>
     `<div class="card"><div class="label">${l}</div><div class="value">${v}</div><div class="meta">${s}</div></div>`).join('');
+  const ranksAll = NRScoring.windowRanks(SCORED);
   $('#rankBars').innerHTML = SCORED.map((s, i) => `
     <button class="rank-row" type="button" data-detail="${s.slug}" aria-label="${esc(s.name)}, score ${s.score?.toFixed(1)}, ${esc(s.band)}">
       <span class="rank-bg ${fillCls(s.band)}" style="width:${s.score ?? 0}%"></span>
       <span class="rank-num">${String(i + 1).padStart(2,'0')}</span>
       <span class="rank-main"><span class="rank-name">${esc(s.name)}</span>
         <span class="rank-track"><span class="rank-fill ${fillCls(s.band)}" style="display:block;width:${s.score ?? 0}%"></span></span></span>
-      <span class="rank-score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span></button>`).join('');
+      <span class="rank-score ${bandCls(s.band)}">${s.score?.toFixed(1) ?? 'n/a'}</span>
+      <span class="rank-delta">${(() => { const r = ranksAll[s.slug];
+        const d = (r?.d30.rank && r?.h24.rank) ? r.d30.rank - r.h24.rank : null;
+        return d == null || d === 0 ? '<span class="meta">—</span>'
+          : `<span class="${d > 0 ? 'pos' : 'neg'}" title="rank change 30d to 24h">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>`; })()}</span></button>`).join('');
   document.querySelectorAll('#rankBars [data-detail]').forEach(b =>
-    b.onclick = () => { selectDetail(b.dataset.detail); location.hash = '#detail'; });
+    b.onclick = () => openDetail(b.dataset.detail));
   const emerging = SCORED.filter(x => ['Emerging','Accelerating'].includes(x.classification));
   const weakening = SCORED.filter(x => ['Weakening','Declining'].includes(x.classification));
   rankList($('#emerging'), emerging.length ? emerging.slice(0,3) : SCORED.slice(0,3));
   rankList($('#weakening'), weakening.length ? weakening.slice(0,3) : SCORED.slice(-3).reverse());
+  $('#quickInsights').innerHTML = '<span class="qi-label">Watch</span>' +
+    NRScoring.quickInsights(SCORED, ranksAll).map(t =>
+      `<span class="qi-item">${esc(t)}</span>`).join('');
   const cov = SCORED.length ? Math.round(SCORED.reduce((a,x)=>a+x.coverage,0)/SCORED.length) : 0;
   const modeShort = META.mode === 'snapshot' ? 'Snapshot · stale' : 'Live';
   $('#dataStatus').innerHTML = `<details class="how data-strip"><summary>Data · ${modeShort} · CoinGecko · ${timeAgo(META.observedAt)} · ~${cov}% coverage</summary>
@@ -298,7 +308,8 @@ function topContributor(s) {
     (a.asset.price_change_percentage_7d_in_currency ?? -1e9))[0];
 }
 function miniFactor(label, v) {
-  return `<div class="mini-factor"><div class="mf-label"><span>${label}</span>
+  const tips = { P:'Performance percentile vs BTC', V:'Volume intensity ex-stable (proxy)', B:'Breadth % rising 24h' };
+  return `<div class="mini-factor"><div class="mf-label"><span title="${tips[label] || ''}">${label}</span>
     <span class="mf-val">${v == null ? '—' : v.toFixed(0)}</span></div>
     <div class="mini-track"><div class="mini-fill" style="width:${v ?? 0}%"></div></div></div>`;
 }
@@ -321,7 +332,7 @@ function renderDiscovery() {
     volume: s => s.aggregate.volume24h ?? 0, breadth: s => s.factors.B ?? -1 }[sort];
   rows = sort === 'name' ? [...rows].sort((a,b) => a.name.localeCompare(b.name))
                          : [...rows].sort((a,b) => key(b) - key(a));
-  $('#discoveryCount').textContent = rows.length + ' of ' + SCORED.length + ' narratives · ' + timeframe + ' vs BTC' +
+  $('#discoveryCount').textContent = rows.length + '/' + SCORED.length + ' · ' + timeframe + ' vs BTC' +
     (compareSet.size ? ' · comparing ' + compareSet.size : '');
   $('#narrativeGrid').innerHTML = rows.length ? rows.map(s => {
     const prev = prevScore(s.slug), d = (prev != null && s.score != null) ? s.score - prev : null;
@@ -336,13 +347,17 @@ function renderDiscovery() {
         <span class="meta">c${s.confidence}</span>
         ${d != null ? `<span class="meta ${pctCls(d)}">${d >= 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(1)}</span>` : ''}</div></div>
       ${sparkSVG(s, 300, 44)}
+      <p class="card-insight">${esc(NRScoring.insightLine(s))}</p>
       <div class="mini-factors">${miniFactor('P', s.factors.P)}${miniFactor('V', s.factors.V)}${miniFactor('B', s.factors.B)}</div>
       <div class="meta">${fmtUSD(s.aggregate.marketCap)} · ${timeframe} <span class="${pctCls(tfMedian(s))}">${fmtPct(tfMedian(s))}</span></div>
       ${tc ? `<div class="meta top-contrib" style="margin-top:10px"><span>▲</span> ${coinLogo(tc.asset)}
         <b>${esc(tc.asset.name)}</b> <span class="${pctCls(tc.asset.price_change_percentage_7d_in_currency)}">${fmtPct(tc.asset.price_change_percentage_7d_in_currency)}</span></div>` : ''}
-      <div class="card-foot"><span class="meta">${s.coverage.toFixed(0)}%${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span>
-      <label class="compare-label"><input type="checkbox" data-compare="${s.slug}"
-        ${compareSet.has(s.slug) ? 'checked' : ''} aria-label="Compare ${esc(s.name)}"> compare</label></div></article>`;
+      <div class="card-foot"><span class="foot-chips">
+        <span class="foot-chip" title="Coverage: % factor weight available">${s.coverage.toFixed(0)}%</span>
+        ${s.missing.length ? `<span class="foot-chip foot-chip-warn" title="Unavailable, excluded — never estimated">${s.missing.join('/')} n/a</span>` : ''}
+        </span>
+      <label class="compare-label" title="Compare (max 3)"><span aria-hidden="true">⇄</span><input type="checkbox" data-compare="${s.slug}"
+        ${compareSet.has(s.slug) ? 'checked' : ''} aria-label="Compare ${esc(s.name)}"></label></div></article>`;
   }).join('') : `<div class="panel empty-state" style="grid-column:1/-1">
       <img src="public/icons/empty-state.svg" width="72" height="72" alt="">
       <p class="sub">No matches.</p>
@@ -352,7 +367,7 @@ function renderDiscovery() {
     $('#classFilter').value = ''; $('#minMcap').value = '0'; $('#minBreadth').value = '0'; renderDiscovery(); };
   document.querySelectorAll('.narr-card').forEach(c => {
     c.onclick = (e) => { if (e.target.closest('label')) return;
-      selectDetail(c.dataset.slug); location.hash = '#detail'; };
+      openDetail(c.dataset.slug); };
     c.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.onclick(e); } };
   });
   document.querySelectorAll('[data-compare]').forEach(cb => cb.onchange = () => {
@@ -447,38 +462,39 @@ function renderDetail() {
       <span class="meta">/ 100 · ${s.coverage.toFixed(0)}% coverage${s.missing.length ? ' · ' + s.missing.join('/') + ' missing' : ''}</span></div>
     </div></div>
     ${bigChart(s)}
+    <p class="detail-story">${esc(NRScoring.storyParagraph(s))}</p>
+    <p class="meta class-reason">${esc(NRScoring.classificationReason(s))}</p>
     ${(() => { const drivers = [['P',s.factors.P],['V',s.factors.V],['B',s.factors.B]]
         .filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
       const sorted = [...s.aggregate.rows].filter(r=>!r.stablecoin)
         .sort((a,b)=>(b.asset.price_change_percentage_7d_in_currency??-1e9)-(a.asset.price_change_percentage_7d_in_currency??-1e9));
-      const lead = sorted.slice(0,2), weak = sorted.slice(-2).reverse();
+      const lead = sorted.slice(0,3), weak = sorted.slice(-3).reverse();
       const li = r => `<li>${esc(r.asset.name)} <span class="${pctCls(r.asset.price_change_percentage_7d_in_currency)}">${fmtPct(r.asset.price_change_percentage_7d_in_currency)}</span></li>`;
-      return `<div class="grid2 why-grid"><div><h3>Why</h3><ul class="tight">
+      return `<div class="grid2 why-grid"><div><h3>Leading</h3><ul class="tight">
         <li>${drivers.map(d=>d[0]+' '+d[1].toFixed(0)).join(' · ')}</li>
         <li>Rel BTC ${fmtPct(s.aggregate.rel7d)} · trend ${s.trend==null?'n/a':(s.trend>=0?'+':'')+s.trend.toFixed(0)}</li>
         ${lead.map(li).join('')}</ul></div>
-        <div><h3>Counter</h3><ul class="tight">
+        <div><h3>Weakening / counter</h3><ul class="tight">
         <li>Top-1 vol ${s.aggregate.top1VolumeShare?.toFixed(0) ?? 'n/a'}%</li>
         ${s.aggregate.stablecoins ? `<li>Stable vol ${s.aggregate.stableVolumeShare?.toFixed(0)}% excluded</li>` : ''}
         ${weak.map(li).join('')}</ul></div></div>`; })()}
     <div class="kv-grid">
-      ${kv('Median 24h', `<span class="${pctCls(s.aggregate.median24h)}">${fmtPct(s.aggregate.median24h)}</span>`)}
       ${kv('Median 7d', `<span class="${pctCls(s.aggregate.median7d)}">${fmtPct(s.aggregate.median7d)}</span>`)}
-      ${kv('Median 30d', `<span class="${pctCls(s.aggregate.median30d)}">${fmtPct(s.aggregate.median30d)}</span>`)}
+      ${s.aggregate.stablecoins ? kv('Stable share', (s.aggregate.stableVolumeShare?.toFixed(0) ?? 'n/a') + '% vol · excluded') : ''}
       ${kv('Market cap', fmtUSD(s.aggregate.marketCap))}
       ${kv('Volume', fmtUSD(s.aggregate.volume24h))}
     </div>
     <h3>Components</h3>
-    ${factorBar('P · 25%', s.factors.P, 'rel 7d vs BTC ' + fmtPct(s.aggregate.rel7d))}
-    ${factorBar('V · 25%', s.factors.V, 'turnover ex-stable ' + (s.aggregate.turnoverExStable != null ? (s.aggregate.turnoverExStable*100).toFixed(2) + '%' : 'n/a') + ' · proxy')}
-    ${factorBar('B · 20%', s.factors.B, s.aggregate.rising24h + '/' + s.aggregate.valid24h + ' rising 24h')}
+    ${factorBar('P · 25%', s.factors.P, 'Median 7d rel. BTC ' + fmtPct(s.aggregate.rel7d))}
+    ${factorBar('V · 25%', s.factors.V, 'Turnover ex-stable ' + (s.aggregate.turnoverExStable != null ? (s.aggregate.turnoverExStable*100).toFixed(2) + '%' : 'n/a') + ' · proxy')}
+    ${factorBar('B · 20%', s.factors.B, '' + s.aggregate.rising24h + '/' + s.aggregate.valid24h + ' eligible assets rising 24h')}
     <div class="breadth-viz" role="img" aria-label="Breadth ${s.factors.B?.toFixed(0) ?? 'n/a'} percent rising">
       <i style="width:${s.factors.B ?? 0}%"></i></div>
-    ${factorBar('O · 20%', s.factors.O, 'Unavailable — no on-chain provider')}
-    ${factorBar('C · 10%', s.factors.C, META.history.length + ' local observations')}
-    <details class="how"><summary>Coverage</summary>
-      <p class="meta">${s.coverage.toFixed(0)}% of factor weight available; missing excluded, renormalized.
-      &lt;40% → no score.${cat ? ` Category “${esc(cat.name)}”: ${fmtUSD(cat.market_cap)} · ${fmtPct(cat.market_cap_change_24h)} 24h.` : ''}</p></details>
+    ${factorBar('O · 20%', s.factors.O, 'Unavailable — needs Helius/Dune key; excluded')}
+    ${factorBar('C · 10%', s.factors.C, META.history.length + ' observations; needs ≥2')}
+    <details class="how"><summary>Coverage &amp; confidence</summary>
+      <p class="meta">Coverage ${s.coverage.toFixed(0)}% = factor weight available; missing excluded, renormalized (&lt;40% → no score).
+      Confidence ${s.confidence} ≠ strength: coverage, constituent count, freshness, dispersion.${cat ? ` Category “${esc(cat.name)}”: ${fmtUSD(cat.market_cap)} · ${fmtPct(cat.market_cap_change_24h)} 24h.` : ''}</p></details>
     <h3>History</h3>${historyChart(s.slug)}
   </div>
   <div class="panel"><h2>Assets</h2>
@@ -500,6 +516,19 @@ function renderDetail() {
     <p class="meta">CoinGecko · ${META.mode === 'snapshot' ? 'snapshot, stale' : 'live'}</p></div>`;
   document.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => {
     detailSort = b.dataset.sort; renderDetail(); });
+  const chart = $('#detailBody .big-chart'), tip = $('#detailBody .chart-tip');
+  if (chart && tip) {
+    const pts = chart.dataset.points.split(',').map(Number);
+    chart.addEventListener('pointermove', (e) => {
+      const r = chart.getBoundingClientRect();
+      const i = Math.max(0, Math.min(pts.length - 1,
+        Math.round((e.clientX - r.left) / r.width * (pts.length - 1))));
+      tip.hidden = false;
+      tip.textContent = 'index ' + pts[i].toFixed(2) + ' · day ' + (i / (pts.length - 1) * 7).toFixed(1) + '/7';
+      tip.style.left = ((e.clientX - r.left) / r.width * 100) + '%';
+    });
+    chart.addEventListener('pointerleave', () => { tip.hidden = true; });
+  }
 }
 
 const SIGNAL_SEVERITY = { 'Emerging': ['sev-high','Emerging'], 'Accelerating': ['sev-high','Accelerating'],
@@ -520,14 +549,14 @@ function renderSignals() {
     signalFilter = b.dataset.sigfilter; signalShowAll = false; renderSignals(); });
   const filtered = signalFilter ? sigs.filter(s => s.category === signalFilter) : sigs;
   const shown = signalShowAll ? filtered : filtered.slice(0, 6);
-  $('#signalList').innerHTML = shown.length ? shown.map(sg => {
+  const card = (sg) => {
     const s = SCORED.find(x => x.slug === sg.slug);
     const [sevCls, sevLabel] = SIGNAL_SEVERITY[sg.type] || ['', 'Signal'];
     const ev = (k, v) => `<div class="kv"><div class="k">${k}</div><div class="v" style="font-size:15px">${v}</div></div>`;
     return `<div class="panel signal ${sevCls}">
       <div class="signal-head"><span class="signal-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg></span>
       <div style="flex:1;min-width:0"><div class="card-head"><h2>${esc(sg.type)} — <a href="#detail" data-detail="${sg.slug}">${esc(sg.name)}</a></h2>
-      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${sg.lifecycle === 'active' ? 'Active' : 'New'}</span> <span class="badge">${esc(sg.category)}</span></span></div></div></div>
+      <span><span class="badge badge-violet">${sevLabel}</span> <span class="badge">${sg.lifecycle === 'active' ? 'Active' : 'New'}</span></span></div></div></div>
       <p>${esc(sg.why)}</p>
       <details class="how"><summary>Evidence</summary>
       <div class="evidence-grid">
@@ -539,9 +568,22 @@ function renderSignals() {
         ${ev('Median 7d', fmtPct(s?.aggregate.median7d))}
       </div>
       <p class="meta">${esc(sg.limitations)}</p></details></div>`;
-  }).join('')
-    : '<div class="panel empty-state"><img src="public/icons/empty-state.svg" width="72" height="72" alt="">' +
-      '<p class="sub">No signals.</p></div>';
+  };
+  const unavailable = `<div class="panel unavailable-card">
+    <h3>On-chain / social · Unavailable</h3>
+    <p class="meta">Needs provider keys (Helius/Dune, LunarCrush/Santiment). Never estimated or faked.</p></div>`;
+  if (!shown.length) {
+    $('#signalList').innerHTML = '<div class="panel empty-state"><img src="public/icons/empty-state.svg" width="72" height="72" alt="">' +
+      '<p class="sub">No signals in this group right now.</p></div>' + unavailable;
+  } else if (signalFilter) {
+    $('#signalList').innerHTML = `<div class="signal-grid">${shown.map(card).join('')}</div>` + unavailable;
+  } else {
+    $('#signalList').innerHTML = ['momentum','volume','breadth','anomaly']
+      .filter(t => shown.some(sg => sg.category === t))
+      .map(t => `<h3 class="signal-group-h">${t} <span class="meta">(${sigs.filter(sg => sg.category === t).length})</span></h3>
+        <div class="signal-grid">${shown.filter(sg => sg.category === t).map(card).join('')}</div>`).join('')
+      + unavailable;
+  }
   if (!signalShowAll && filtered.length > shown.length)
     $('#signalList').innerHTML += `<button class="btn btn-ghost" type="button" id="sigMore">Show all ${filtered.length}</button>`;
   const more = $('#sigMore'); if (more) more.onclick = () => { signalShowAll = true; renderSignals(); };
@@ -559,6 +601,34 @@ function renderRotation() {
                           : ` <span class="neg" title="rank fell vs previous window">▼${r.rank - prevRank}</span>`;
     return `<span class="heat" style="background:${bg}" title="median ${fmtPct(r.value)}">${r.pct.toFixed(0)} · #${r.rank}</span>${arrow}`;
   };
+  // Bump chart: rank trajectory 30d -> 7d -> 24h (1 = strongest, top).
+  (() => {
+    const W = 720, H = 300, padL = 44, padR = 216, padT = 18, padB = 30;
+    const xs = [padL, (padL + W - padR) / 2, W - padR];
+    const Y = r => padT + (r - 1) / 11 * (H - padT - padB);
+    const leader = SCORED[0]?.slug, laggard = SCORED[SCORED.length - 1]?.slug;
+    const movesB = SCORED.map(x => ({ slug: x.slug,
+      d: (ranks[x.slug].d30.rank && ranks[x.slug].h24.rank) ? ranks[x.slug].d30.rank - ranks[x.slug].h24.rank : 0 }))
+      .sort((a2,b2) => b2.d - a2.d);
+    const labelled = new Set([leader, laggard, movesB[0]?.slug, movesB[movesB.length-1]?.slug]);
+    const lines = SCORED.map(s2 => {
+      const r = ranks[s2.slug];
+      if (!r.d30.rank || !r.d7.rank || !r.h24.rank) return '';
+      const hot = s2.slug === leader ? 'var(--pos)' : s2.slug === laggard ? 'var(--neg)' : null;
+      const pts = [[xs[0], Y(r.d30.rank)], [xs[1], Y(r.d7.rank)], [xs[2], Y(r.h24.rank)]];
+      return `<g class="bump-line${hot ? ' bump-hot' : ''}">
+        <polyline points="${pts.map(q => q.map(n => n.toFixed(1)).join(',')).join(' ')}"
+          ${hot ? `stroke="${hot}"` : ''}><title>${esc(s2.name)}: #${r.d30.rank} → #${r.d7.rank} → #${r.h24.rank}</title></polyline>
+        ${pts.map(q => `<circle cx="${q[0]}" cy="${q[1].toFixed(1)}" r="3.4" ${hot ? `fill="${hot}"` : ''}/>`).join('')}
+        ${labelled.has(s2.slug) ? `<text x="${xs[2] + 10}" y="${(Y(r.h24.rank) + 4).toFixed(1)}" class="bump-label${hot ? ' bump-label-hot' : ''}">#${r.h24.rank} ${esc(s2.name)}</text>` : ''}</g>`;
+    }).join('');
+    $('#rotationBump').innerHTML = `<svg class="bump-chart" viewBox="0 0 ${W} ${H}" role="img"
+      aria-label="Rank trajectory 30 days to 7 days to 24 hours; leader ${esc(SCORED[0]?.name || '')}">
+      ${['30d','7d','24h'].map((t,i)=>`<text x="${xs[i]}" y="${H-8}" class="chart-label" text-anchor="middle">${t}</text>`).join('')}
+      <text x="6" y="${Y(1)+4}" class="chart-label">#1</text>
+      <text x="6" y="${Y(12)+4}" class="chart-label">#12</text>${lines}</svg>
+`;
+  })();
   $('#rotationTable').innerHTML = `<table><thead><tr><th>Narrative</th><th>Score</th>
     <th>24h</th><th>7d</th><th>30d</th></tr></thead><tbody>` +
     SCORED.map(s => { const p = prevScore(s.slug), d = (p != null && s.score != null) ? s.score - p : null;
@@ -631,6 +701,11 @@ function buildBrief(slug) {
       `Weakest 7d: ${top[top.length-1]?.asset.name} ${fmtPct(top[top.length-1]?.asset.price_change_percentage_7d_in_currency)}`,
       `Top-1 volume share ${s.aggregate.top1VolumeShare?.toFixed(0) ?? 'n/a'}% · dispersion IQR ${s.aggregate.dispersion7d?.toFixed(1) ?? 'n/a'} pts`,
       ...(s.aggregate.stablecoins ? [`Stablecoins excluded from P/B/V (${s.aggregate.stableVolumeShare?.toFixed(0)}% of volume)`] : [])],
+    watch_items: [
+      s.classification === 'Emerging' || s.classification === 'Accelerating'
+        ? 'Does breadth hold above 50% next observation?' : 'Does trend (' + (s.trend?.toFixed(0) ?? 'n/a') + ') reverse?',
+      'Leader ' + (top[0]?.asset.name || 'n/a') + ' vs weakest ' + (top[top.length-1]?.asset.name || 'n/a') + ' spread.',
+      'O/social still Unavailable — evidence gap unchanged.'],
     risks: ['Descriptive only — not a prediction.',
       ...(s.factors.B != null && s.factors.B < 50 ? ['Breadth <50%: concentrated move.'] : [])],
     limitations: [`Missing: ${s.missing.join(', ') || 'none'} · coverage ${s.coverage.toFixed(0)}%.`,
@@ -647,10 +722,22 @@ function briefText(b) {
     '', 'Limitations:', ...b.limitations.map(x => '- ' + x), '',
     'Sources: ' + b.sources.join(' · '), 'Generated ' + b.generated_at + ' · ' + b.generator].join('\n');
 }
+function briefMarkdown(b) {
+  return ['## ' + b.headline, '', b.executive_summary, '', '**Key observations**',
+    ...b.key_observations.map(x => '- ' + x), '', '**Watch**',
+    ...b.watch_items.map(x => '- ' + x), '', '**Risks & limits**',
+    ...[...b.counterevidence, ...b.risks, ...b.limitations].map(x => '- ' + x), '',
+    '_Sources: ' + b.sources.join(' · ') + ' · deterministic, no AI · nr-v2_'].join('\n');
+}
+function briefXPost(b) {
+  const base = b.headline + ' — ' + b.key_observations[0] +
+    '. Evidence shown, missing data labelled. Not financial advice.';
+  return base.length <= 280 ? base : base.slice(0, 277).trimEnd() + '…';
+}
 function renderBrief() {
   const b = buildBrief($('#briefSelect').value);
   currentBrief = b;
-  $('#briefCopyBtn').disabled = false;
+  ['#briefCopyBtn','#briefMdBtn','#briefXBtn'].forEach(id => { $(id).disabled = false; });
   $('#briefCopyBtn').textContent = 'Copy';
   const ev = b.evidence;
   const kv = (k, v) => `<div class="kv"><div class="k">${k}</div><div class="v" style="font-size:15px">${v}</div></div>`;
@@ -658,6 +745,7 @@ function renderBrief() {
     <p class="brief-headline">${esc(b.headline)}</p>
     <p>${esc(b.executive_summary)}</p>
     <ul>${b.key_observations.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+    <h3>Watch</h3><ul>${b.watch_items.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
     <h3>Evidence</h3><div class="evidence-grid">
       ${kv('Score', (ev.score?.toFixed(1) ?? 'n/a') + ' · ' + esc(ev.band))}
       ${kv('P / V / B', [ev.factors.P, ev.factors.V, ev.factors.B].map(x => x?.toFixed(0) ?? '—').join(' / '))}
@@ -804,6 +892,53 @@ async function verifySig() {
       <span class="meta">${esc(reportId)} · slot ${tx.slot}</span></div>`;
   } catch (e) { out.innerHTML = `<div class="verdict bad">Verification failed (RPC/network): ${esc(e.message)}</div>`; }
 }
+/* Precise in-page navigation: account for sticky chrome height, smooth
+   unless reduced-motion, keep hash + active state in sync. */
+function navOffset() {
+  if (innerWidth > 900) return 78;                 // sticky topbar
+  if (innerWidth > 720) return 70;                 // sticky chip nav
+  return 14;                                       // bottom nav: no top chrome
+}
+function setActiveNav(id) {
+  document.querySelectorAll('.sidenav a,.mobilenav a,.bottomnav a,.more-sheet a').forEach(a => {
+    const on = a.getAttribute('href') === '#' + id;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    if (on && a.closest('.mobilenav')) a.scrollIntoView({ block: 'nearest', inline: 'center' });
+  });
+}
+let suppressHash = false;
+function goToSection(id, push = true) {
+  const el = document.getElementById(id); if (!el) return;
+  const y = el.getBoundingClientRect().top + scrollY - navOffset();
+  scrollTo({ top: Math.max(0, y),
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  if (push && location.hash !== '#' + id) { suppressHash = true; location.hash = id;
+    setTimeout(() => { suppressHash = false; }, 50); }
+  setActiveNav(id);
+  const sheet = $('#moreSheet'); if (sheet) { sheet.hidden = true;
+    $('#moreBtn')?.setAttribute('aria-expanded', 'false'); }
+}
+function openDetail(slug) { selectDetail(slug); goToSection('detail'); }
+function initNavigation() {
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    if (!document.getElementById(id)) return;
+    e.preventDefault();
+    if (a.dataset.detail) selectDetail(a.dataset.detail);
+    goToSection(id);
+  });
+  const more = $('#moreBtn');
+  if (more) more.onclick = () => { const sheet = $('#moreSheet');
+    sheet.hidden = !sheet.hidden;
+    more.setAttribute('aria-expanded', String(!sheet.hidden)); };
+  addEventListener('hashchange', () => {
+    if (suppressHash) return;
+    const id = location.hash.slice(1);
+    if (id && document.getElementById(id)) goToSection(id, false);
+  });
+}
 function renderAll() {
   freshness(); renderOverview(); renderDiscovery(); renderDetail();
   renderSignals(); renderRotation(); renderSolana();
@@ -812,21 +947,25 @@ function showSkeletons() {
   $('#globalCards').innerHTML = '<div class="skeleton"></div>'.repeat(6);
   $('#narrativeGrid').innerHTML = '<div class="skeleton" style="min-height:260px"></div>'.repeat(6);
   $('#rankBars').innerHTML = '<div class="skeleton" style="min-height:220px"></div>';
+  $('#signalList').innerHTML = '<div class="skeleton" style="min-height:120px"></div>'.repeat(3);
+  $('#detailBody').innerHTML = '<div class="skeleton" style="min-height:280px"></div>';
+  $('#quickInsights').innerHTML = '<span class="meta">Loading live evidence…</span>';
 }
 function initNavHighlight() {
-  const links = document.querySelectorAll('.sidenav a, .mobilenav a');
+  const links = document.querySelectorAll('.sidenav a, .mobilenav a, .bottomnav a, .more-sheet a');
   const byId = {};
   links.forEach(a => { (byId[a.getAttribute('href').slice(1)] ||= []).push(a); });
   const obs = new IntersectionObserver((entries) => {
-    entries.forEach(en => { if (en.isIntersecting) {
-      links.forEach(a => a.classList.remove('active'));
-      (byId[en.target.id] || []).forEach(a => {
-        a.classList.add('active');
-        if (a.closest('.mobilenav')) a.scrollIntoView({ block: 'nearest', inline: 'center' });
-      });
-    }});
-  }, { rootMargin: '-30% 0px -60% 0px' });
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4) {
+      setActiveNav('method'); return;
+    }
+    entries.forEach(en => { if (en.isIntersecting) setActiveNav(en.target.id); });
+  }, { rootMargin: '-18% 0px -68% 0px' });
   document.querySelectorAll('.panel-section').forEach(s => obs.observe(s));
+  addEventListener('scroll', () => {
+    if (scrollY + innerHeight >= document.documentElement.scrollHeight - 4)
+      setActiveNav('method');
+  }, { passive: true });
 }
 async function refresh() {
   const btn = $('#refreshBtn'), icon = btn.querySelector('.refresh-icon');
@@ -858,12 +997,15 @@ function initArtMotion() {
   }
 }
 async function init() {
-  showSkeletons(); initNavHighlight(); initArtMotion();
+  showSkeletons(); initNavigation(); initNavHighlight(); initArtMotion();
   try {
     await loadData(false);
     const opts = SCORED.map(s => `<option value="${s.slug}">${esc(s.name)}</option>`).join('');
     $('#detailSelect').innerHTML = opts; $('#briefSelect').innerHTML = opts;
     renderDetail();
+    const deep = location.hash.slice(1);
+    if (deep && document.getElementById(deep)) requestAnimationFrame(() => goToSection(deep, false));
+    else setActiveNav('overview');
   } catch (e) {
     $('#freshness').textContent = 'Load failed';
     $('#dataStatus').innerHTML = '<p class="sub">Load failed: ' + esc(e.message) + '</p>';
@@ -880,6 +1022,8 @@ $('#sortBy').onchange = renderDiscovery;
 $('#detailSelect').onchange = renderDetail;
 $('#briefBtn').onclick = renderBrief;
 $('#briefCopyBtn').onclick = (e) => { if (currentBrief) copyText(briefText(currentBrief), e.currentTarget, 'Copied ✓'); };
+$('#briefMdBtn').onclick = (e) => { if (currentBrief) copyText(briefMarkdown(currentBrief), e.currentTarget, 'Copied ✓'); };
+$('#briefXBtn').onclick = (e) => { if (currentBrief) copyText(briefXPost(currentBrief), e.currentTarget, 'Copied ✓'); };
 $('#reportBtn').onclick = generateReport;
 $('#downloadBtn').onclick = () => {
   if (!currentReport) return;

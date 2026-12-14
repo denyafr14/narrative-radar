@@ -106,3 +106,19 @@ Local build complete + verified. Deploy/submission await user decisions.
 - Tests: scoring 18 + worker 5, all pass (see commit).
 - Blocked: Supabase creds, Worker deploy (wrangler auth + key secret),
   social/on-chain provider keys, video re-record, final submit (owner).
+
+## Audit improvement pass (2026-12-14, user brief 14:16 WIB)
+- P0 nav: precise hash scroll (offset-aware, deep-link restore, active
+  sidebar/chip/bottom-nav state, reduced-motion), detail click-through
+  from Ranked/Emerging/Weakening/Discovery.
+- P0 cards: deterministic 1-sentence insight per card (insightLine,
+  unit-tested), footer chips, stronger hover; detail: story paragraph,
+  classification reason, leading/weakening, stable share, factor
+  explanations, interactive 7d chart tooltip; signals grouped cards
+  with severity + helpful on-chain/social Unavailable panel.
+- P1: compact hero (252px, Ranked in first viewport), What-to-watch
+  strip, rank delta arrows; rotation bump chart 30d->7d->24h (relative
+  strength, not capital flow); brief Watch items + Copy/Markdown/X
+  templates; metric tooltips, AA contrast, mobile bottom nav + More
+  sheet (<=720px). nr-v2 formula unchanged; O/social still Unavailable.
+- Tests 25/25 (insight/reason/story/quick-insights added).

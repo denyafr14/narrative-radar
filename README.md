@@ -25,6 +25,8 @@ advice.
 ![Narrative Radar overview](docs/screenshots/desktop-overview.png)
 ![Narrative discovery](docs/screenshots/desktop-discovery.png)
 
+Deterministic insight lines, story paragraphs and What-to-watch strip explain each score from evidence only (no AI). Mobile uses a bottom nav; hash deep-links land precisely per section.
+
 ## How CoinGecko data is used
 - `/coins/markets` (price, market cap, 24h volume, 24h/7d/30d change) for
   the 72 taxonomy assets: performance, volume intensity and breadth factors.
