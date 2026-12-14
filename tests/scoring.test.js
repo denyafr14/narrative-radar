@@ -198,3 +198,65 @@ test('classificationReason + storyParagraph + quickInsights', () => {
   assert.match(qi[0], /Leader A/); assert.match(qi[1], /Watch A ▲4/);
   assert.match(qi[2], /Weakest B .* breadth 50%/);
 });
+
+/* ---- degen / runner selection ---- */
+const row = (id, c24, c7, mc, vol, extra={}) => ({ stablecoin: !!extra.stable,
+  lowLiquidity: !!extra.lowLiq,
+  asset: { id, name: id, symbol: id, price_change_percentage_24h_in_currency: c24,
+    price_change_percentage_7d_in_currency: c7,
+    price_change_percentage_30d_in_currency: c7, market_cap: mc, total_volume: vol } });
+test('runner: degen mid/small-cap beats bluechip performer', () => {
+  const rows = [ row('doge', 9, 9, 30e9, 900e6),          // bluechip, best change
+    row('wif', 5, 2, 113e6, 40e6), row('popcat', 7, 1, 24e6, 8e6),
+    row('bonk', -1, 3, 165e6, 20e6) ];
+  const r = S.selectRunners(rows, '24h', 3);
+  assert.strictEqual(r.runners[0].asset.id, 'popcat');   // not doge
+  assert.strictEqual(r.runners[0].tier, 'degen');
+  assert.strictEqual(r.runners[0].fallback, false);
+  assert.ok(r.runners.every(x => x.asset.id !== 'doge'));
+});
+test('runner: stablecoin, low-liq and sub-$250k volume excluded', () => {
+  const rows = [ row('tether', 50, 50, 100e9, 50e9, { stable: true }),
+    row('thin', 40, 40, 10e6, 100e3),                    // below volume floor
+    row('illiquid', 30, 30, 10e6, 5e6, { lowLiq: true }),
+    row('real', 4, 4, 50e6, 2e6) ];
+  const r = S.selectRunners(rows, '24h', 3);
+  assert.deepStrictEqual(r.runners.map(x => x.asset.id), ['real']);
+});
+test('runner: timeframe switches ranking field', () => {
+  const rows = [ row('a', 10, -5, 50e6, 2e6), row('b', 1, 20, 60e6, 2e6) ];
+  assert.strictEqual(S.selectRunners(rows, '24h').runners[0].asset.id, 'a');
+  assert.strictEqual(S.selectRunners(rows, '7d').runners[0].asset.id, 'b');
+  assert.strictEqual(S.selectRunners(rows, 'bogus').timeframe, '24h');
+});
+test('runner: below-median mid tier when no sub-$1B coin (Payments-like)', () => {
+  const rows = [ row('xrp', 8, 8, 140e9, 5e9), row('xlm', 6, 6, 12e9, 300e6),
+    row('hbar', 3, 3, 2.1e9, 60e6) ];
+  const r = S.selectRunners(rows, '24h', 3);
+  assert.strictEqual(r.runners[0].asset.id, 'hbar');     // smallest, below median
+  assert.strictEqual(r.runners[0].tier, 'mid');
+  assert.strictEqual(r.runners[0].fallback, false);
+});
+test('runner: fallback flagged when no degen/mid qualifies', () => {
+  const rows = [ row('big1', 5, 5, 50e9, 2e9), row('big2', 9, 9, 50e9, 2e9) ]; // none < median
+  const r = S.selectRunners(rows, '24h', 1);
+  assert.strictEqual(r.runners[0].asset.id, 'big2');
+  assert.strictEqual(r.runners[0].fallback, true);
+  assert.strictEqual(r.runners[0].tier, 'top');
+  assert.deepStrictEqual(S.selectRunners([], '24h').runners, []);
+});
+test('runner: real snapshot — every narrative gets a non-fallback runner', () => {
+  const tax = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'taxonomy.json'), 'utf8'));
+  const snap = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'snapshot.json'), 'utf8'));
+  const v2 = S.scoreAllV2(tax.narratives, snap.assets, { freshnessHours: 1 });
+  v2.forEach(s => {
+    const r = S.selectRunners(s.aggregate.rows, '24h', 3);
+    assert.ok(r.runners.length >= 1, s.slug + ' has runner');
+    assert.strictEqual(r.runners[0].fallback, false, s.slug + ' runner not fallback');
+    assert.ok(!r.runners[0].row.stablecoin && !r.runners[0].row.lowLiquidity);
+    assert.ok(r.runners[0].asset.total_volume >= S.RUNNER_VOLUME_FLOOR);
+  });
+  const meme = v2.find(s => s.slug === 'meme');
+  assert.ok(S.selectRunners(meme.aggregate.rows, '24h').runners[0].asset.market_cap < 1e9,
+    'meme runner is sub-$1B, not DOGE/SHIB/PEPE bluechip');
+});

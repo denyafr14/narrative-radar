@@ -307,6 +307,21 @@ function topContributor(s) {
     (b.asset.price_change_percentage_7d_in_currency ?? -1e9) -
     (a.asset.price_change_percentage_7d_in_currency ?? -1e9))[0];
 }
+/* Degen/runner highlight: mid/small-cap top performer (see selectRunners).
+   Falls back to top performer, labelled honestly as TOP, never RUNNER. */
+function runnerBlock(s, tf) {
+  const { runners } = NRScoring.selectRunners(s.aggregate.rows, tf, 1);
+  const r = runners[0]; if (!r) return '';
+  const a = r.asset;
+  const ch24 = a.price_change_percentage_24h_in_currency;
+  return `<div class="runner" title="${r.fallback
+      ? 'No mid/small-cap runner passes the volume floor — top performer shown'
+      : 'Mid/small-cap runner: non-stable, volume ≥ $250k, ranked by ' + tf + ' change'}">
+    <span class="runner-chip${r.fallback ? ' runner-chip-top' : ''}">${r.fallback ? 'TOP' : 'RUNNER'} ${tf.toUpperCase()}</span>
+    ${coinLogo(a)}<b title="${esc(a.name)}">${esc(a.name.length > 14 ? a.symbol.toUpperCase() : a.name)}</b>
+    <span class="${pctCls(r.change)}">${fmtPct(r.change)}</span>
+    <span class="meta runner-meta">${fmtUSD(a.market_cap)} cap${tf !== '24h' ? ' · 24h ' + fmtPct(ch24) : ''}</span></div>`;
+}
 function miniFactor(label, v) {
   const tips = { P:'Performance percentile vs BTC', V:'Volume intensity ex-stable (proxy)', B:'Breadth % rising 24h' };
   return `<div class="mini-factor"><div class="mf-label"><span title="${tips[label] || ''}">${label}</span>
@@ -336,7 +351,6 @@ function renderDiscovery() {
     (compareSet.size ? ' · comparing ' + compareSet.size : '');
   $('#narrativeGrid').innerHTML = rows.length ? rows.map(s => {
     const prev = prevScore(s.slug), d = (prev != null && s.score != null) ? s.score - prev : null;
-    const tc = topContributor(s);
     return `<article class="narr-card ${accentCls(s.band)}" data-slug="${s.slug}" data-rank="${rankOf[s.slug]}" tabindex="0" role="button"
       aria-label="${esc(s.name)}, rank ${rankOf[s.slug]}, score ${s.score?.toFixed(1)}, ${esc(s.band)}. Activate for detail.">
       <div class="card-art" aria-hidden="true"><div class="card-art-img" style="${artStyle(s.slug)}"></div><div class="card-art-shade"></div></div>
@@ -350,8 +364,7 @@ function renderDiscovery() {
       <p class="card-insight">${esc(NRScoring.insightLine(s))}</p>
       <div class="mini-factors">${miniFactor('P', s.factors.P)}${miniFactor('V', s.factors.V)}${miniFactor('B', s.factors.B)}</div>
       <div class="meta">${fmtUSD(s.aggregate.marketCap)} · ${timeframe} <span class="${pctCls(tfMedian(s))}">${fmtPct(tfMedian(s))}</span></div>
-      ${tc ? `<div class="meta top-contrib" style="margin-top:10px"><span>▲</span> ${coinLogo(tc.asset)}
-        <b>${esc(tc.asset.name)}</b> <span class="${pctCls(tc.asset.price_change_percentage_7d_in_currency)}">${fmtPct(tc.asset.price_change_percentage_7d_in_currency)}</span></div>` : ''}
+      ${runnerBlock(s, timeframe)}
       <div class="card-foot"><span class="foot-chips">
         <span class="foot-chip" title="Coverage: % factor weight available">${s.coverage.toFixed(0)}%</span>
         ${s.missing.length ? `<span class="foot-chip foot-chip-warn" title="Unavailable, excluded — never estimated">${s.missing.join('/')} n/a</span>` : ''}
@@ -402,8 +415,8 @@ function renderCompare() {
     line('Median 30d', s => `<td>${heatCell(s.aggregate.median30d)}</td>`) +
     line('Market cap', s => `<td>${fmtUSD(s.aggregate.marketCap)}</td>`) +
     line('Volume', s => `<td>${fmtUSD(s.aggregate.volume24h)}</td>`) +
-    line('Top 7d', s => { const tc = topContributor(s);
-      return `<td>${tc ? esc(tc.asset.name) + ' ' + fmtPct(tc.asset.price_change_percentage_7d_in_currency) : 'n/a'}</td>`; }) +
+    line('Runner ' + timeframe, s => { const r = NRScoring.selectRunners(s.aggregate.rows, timeframe, 1).runners[0];
+      return `<td>${r ? esc(r.asset.name) + ' ' + fmtPct(r.change) + ' · ' + fmtUSD(r.asset.market_cap) : 'n/a'}</td>`; }) +
     '</tbody></table>';
   $('#compareTable').querySelectorAll('[data-detail]').forEach(a =>
     a.onclick = () => selectDetail(a.dataset.detail));
@@ -478,6 +491,22 @@ function renderDetail() {
         <li>Top-1 vol ${s.aggregate.top1VolumeShare?.toFixed(0) ?? 'n/a'}%</li>
         ${s.aggregate.stablecoins ? `<li>Stable vol ${s.aggregate.stableVolumeShare?.toFixed(0)}% excluded</li>` : ''}
         ${weak.map(li).join('')}</ul></div></div>`; })()}
+    ${(() => { const sel = NRScoring.selectRunners(s.aggregate.rows, timeframe, 3);
+      if (!sel.runners.length) return '';
+      const anyFallback = sel.runners[0].fallback;
+      return `<h3>${anyFallback ? 'Top performers' : 'Runners'} <span class="meta">· ${timeframe}</span></h3>
+      <div class="runner-list">${sel.runners.map(r => { const a = r.asset;
+        return `<div class="runner-row">
+          <span class="runner-chip${r.fallback ? ' runner-chip-top' : ''}">${r.fallback ? 'TOP' : 'RUNNER'}</span>
+          ${coinLogo(a, 24)}<span class="runner-name"><b>${esc(a.name)}</b>
+            <span class="meta">${esc(a.symbol.toUpperCase())}</span></span>
+          <span class="${pctCls(r.change)}"><b>${fmtPct(r.change)}</b> <span class="meta">${timeframe}</span></span>
+          <span class="meta">${timeframe !== '24h' ? '24h ' + fmtPct(a.price_change_percentage_24h_in_currency) + ' · ' : ''}7d ${fmtPct(a.price_change_percentage_7d_in_currency)}</span>
+          <span class="meta">${fmtUSD(a.market_cap)} cap · ${fmtUSD(a.total_volume)} vol</span></div>`; }).join('')}
+      </div>
+      <p class="meta">${anyFallback
+        ? 'No mid/small-cap runner passes the $250k volume floor — top performers shown, labelled TOP.'
+        : 'Mid/small-cap first (&lt;$1B, else below narrative median), volume ≥ $250k, stable/low-liq excluded. Observation, not advice.'}</p>`; })()}
     <div class="kv-grid">
       ${kv('Median 7d', `<span class="${pctCls(s.aggregate.median7d)}">${fmtPct(s.aggregate.median7d)}</span>`)}
       ${s.aggregate.stablecoins ? kv('Stable share', (s.aggregate.stableVolumeShare?.toFixed(0) ?? 'n/a') + '% vol · excluded') : ''}
@@ -569,9 +598,11 @@ function renderSignals() {
       </div>
       <p class="meta">${esc(sg.limitations)}</p></details></div>`;
   };
-  const unavailable = `<div class="panel unavailable-card">
-    <h3>On-chain / social · Unavailable</h3>
-    <p class="meta">Needs provider keys (Helius/Dune, LunarCrush/Santiment). Never estimated or faked.</p></div>`;
+  const unavailable = `<div class="signal-unavailable">
+    <div class="panel unavailable-card"><h3>On-chain · Unavailable</h3>
+    <p class="meta">No Helius/Dune key yet — O factor excluded from the score, never estimated. A key unlocks active addresses, TVL and liquidity signals here.</p></div>
+    <div class="panel unavailable-card"><h3>Social · Unavailable</h3>
+    <p class="meta">No LunarCrush/Santiment key yet — mention/engagement signals stay off rather than being faked from price.</p></div></div>`;
   if (!shown.length) {
     $('#signalList').innerHTML = '<div class="panel empty-state"><img src="public/icons/empty-state.svg" width="72" height="72" alt="">' +
       '<p class="sub">No signals in this group right now.</p></div>' + unavailable;
@@ -693,6 +724,9 @@ function buildBrief(slug) {
     key_observations: [
       `P ${s.factors.P?.toFixed(0) ?? '—'} · V ${s.factors.V?.toFixed(0) ?? '—'} · B ${s.factors.B?.toFixed(0) ?? '—'}`,
       `Top 7d: ${top[0]?.asset.name} ${fmtPct(top[0]?.asset.price_change_percentage_7d_in_currency)} · weakest: ${top[top.length-1]?.asset.name} ${fmtPct(top[top.length-1]?.asset.price_change_percentage_7d_in_currency)}`,
+      (() => { const r = NRScoring.selectRunners(s.aggregate.rows, '24h', 1).runners[0];
+        return r ? `${r.fallback ? 'Top' : 'Runner'} 24h: ${r.asset.name} ${fmtPct(r.change)} · ${fmtUSD(r.asset.market_cap)} cap`
+                 : 'Runner 24h: none eligible'; })(),
       ...(sigs.length ? sigs.map(sg => `${sg.type} — ${sg.why}`) : ['No signal fired.'])],
     evidence: { score: s.score, band: s.band, factors: s.factors, coverage: s.coverage,
       median_24h: s.aggregate.median24h, median_7d: s.aggregate.median7d, median_30d: s.aggregate.median30d,
@@ -970,8 +1004,16 @@ function initNavHighlight() {
 async function refresh() {
   const btn = $('#refreshBtn'), icon = btn.querySelector('.refresh-icon');
   btn.disabled = true; icon.classList.add('spinning');
-  $('#freshness').textContent = 'Loading…';
-  try { await loadData(true); } finally { btn.disabled = false; icon.classList.remove('spinning'); }
+  btn.setAttribute('aria-busy', 'true');
+  /* Keep stale data visible (still labelled by the badge) with a shimmer
+     overlay, rather than blanking to skeletons on refresh. */
+  document.body.classList.add('refreshing');
+  const prevBadge = $('#freshness').textContent;
+  $('#freshness').textContent = 'Refreshing…';
+  try { await loadData(true); }
+  catch { $('#freshness').textContent = prevBadge; }
+  finally { btn.disabled = false; icon.classList.remove('spinning');
+    btn.removeAttribute('aria-busy'); document.body.classList.remove('refreshing'); }
 }
 function initArtMotion() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;

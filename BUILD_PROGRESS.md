@@ -122,3 +122,14 @@ Local build complete + verified. Deploy/submission await user decisions.
   templates; metric tooltips, AA contrast, mobile bottom nav + More
   sheet (<=720px). nr-v2 formula unchanged; O/social still Unavailable.
 - Tests 25/25 (insight/reason/story/quick-insights added).
+
+## Runner / degen highlight pass 2026-12-14
+- [x] selectRunners() in lib/scoring.js (display-only, nr-v2 score unchanged):
+      non-stable, non-low-liq, 24h volume >= $250k; tier 1 market cap < $1B,
+      tier 2 below narrative median; ranked by selected timeframe change;
+      fallback top performer flagged + labelled TOP, never RUNNER
+- [x] Discovery card RUNNER chip (follows 24h/7d/30d selector) with cap + 24h;
+      Detail Runners top-3 with cap/volume; compare + brief mention runner
+- [x] Refresh keeps stale data visible under shimmer (aria-busy), badge restored on error
+- [x] On-chain/social unavailable panels split with unlock context; touch targets >=44px
+- Tests: 31 pass (6 new runner edge cases incl. real-snapshot all-narrative check)

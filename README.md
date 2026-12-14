@@ -25,7 +25,7 @@ advice.
 ![Narrative Radar overview](docs/screenshots/desktop-overview.png)
 ![Narrative discovery](docs/screenshots/desktop-discovery.png)
 
-Deterministic insight lines, story paragraphs and What-to-watch strip explain each score from evidence only (no AI). Mobile uses a bottom nav; hash deep-links land precisely per section.
+Deterministic insight lines, story paragraphs and What-to-watch strip explain each score from evidence only (no AI). Cards highlight a mid/small-cap "runner" (non-stable, volume ≥ $250k, cap < $1B or below narrative median) instead of always the largest bluechip; display-only, not part of the score. Mobile uses a bottom nav; hash deep-links land precisely per section.
 
 ## How CoinGecko data is used
 - `/coins/markets` (price, market cap, 24h volume, 24h/7d/30d change) for

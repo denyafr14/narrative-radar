@@ -590,3 +590,40 @@ ul.tight li{margin:2px 0}
 
 html,body{overflow-x:clip}
 .unavailable-card{margin-top:16px}
+
+/* ---------- runner / degen highlight pass 2026-12-14 ---------- */
+.runner{display:flex;align-items:center;gap:8px;margin-top:10px;padding:9px 12px;
+  border-radius:12px;border:1px solid rgba(34,211,238,.28);
+  background:linear-gradient(120deg,rgba(34,211,238,.10),rgba(139,92,246,.10));
+  font-size:14px;min-width:0}
+.runner b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.runner-chip{flex:0 0 auto;font-family:var(--font-mono);font-size:10px;font-weight:700;
+  letter-spacing:.12em;color:#06202B;background:linear-gradient(120deg,var(--cyan),#7DD3FC);
+  border-radius:999px;padding:3px 8px}
+.runner-chip-top{color:var(--sub);background:rgba(24,37,61,.85);border:1px solid var(--border-soft)}
+.runner-meta{margin-left:auto;text-align:right;white-space:nowrap;font-size:12px}
+.runner-list{display:grid;gap:8px;margin:8px 0}
+.runner-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;
+  border-radius:12px;border:1px solid rgba(34,211,238,.22);
+  background:linear-gradient(120deg,rgba(34,211,238,.07),rgba(139,92,246,.06))}
+.runner-name{min-width:130px}
+/* refresh: stale data stays visible under a soft shimmer */
+body.refreshing #narrativeGrid,body.refreshing #globalCards,body.refreshing #rankBars{
+  position:relative;opacity:.72;transition:opacity .2s}
+body.refreshing #narrativeGrid::after,body.refreshing #globalCards::after{
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:var(--radius);
+  background:linear-gradient(100deg,transparent 30%,rgba(160,200,255,.10) 50%,transparent 70%);
+  background-size:200% 100%;animation:shimmer 1.2s infinite}
+/* touch targets >=44px where fingers land */
+.chip{min-height:44px}
+.compare-label{display:inline-flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.compare-label input{width:20px;height:20px}
+.more-sheet a{min-height:48px;display:flex;align-items:center;justify-content:center}
+@media(max-width:720px){
+  .runner{flex-wrap:wrap}.runner-meta{margin-left:0}
+  .runner-name{min-width:0}
+  select,input[type="search"],.btn{min-height:48px}
+}
+@media(prefers-reduced-motion:reduce){
+  body.refreshing #narrativeGrid::after,body.refreshing #globalCards::after{animation:none}
+}
