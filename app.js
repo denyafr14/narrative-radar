@@ -231,7 +231,7 @@ function bigChart(s) {
       aria-label="7 day median index, ${fmtPct(idx.changePct)}, ${idx.assets} assets">
     <line x1="${padL}" y1="${Y(100)}" x2="${w-padR}" y2="${Y(100)}" class="chart-base"/>
     <text x="2" y="${Y(max)+4}" class="chart-label">${max.toFixed(1)}</text>
-    <text x="2" y="${Y(100)+4}" class="chart-label">100</text>
+    ${Math.abs(max-100) > span*0.18 && Math.abs(min-100) > span*0.18 ? `<text x="2" y="${Y(100)+4}" class="chart-label">100</text>` : ''}
     ${Math.abs(min-100) > span*0.18 ? `<text x="2" y="${Y(min)+4}" class="chart-label">${min.toFixed(1)}</text>` : ''}
     <polygon fill="${col}" opacity="0.14" points="${padL},${h-padB} ${line} ${w-padR},${h-padB}"/>
     <polyline fill="none" stroke="${col}" stroke-width="2.4" points="${line}"/>
