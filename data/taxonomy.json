@@ -1,7 +1,7 @@
 {
  "version": "taxonomy-v1",
  "label": "Curated seed taxonomy \u2014 editorial classification, not objective fact",
- "reviewed_at": "2026-12-22",
+ "reviewed_at": "2026-12-23",
  "narratives": [
   {
    "slug": "ai-agents",
@@ -18,7 +18,7 @@
      "confidence": 0.95,
      "rationale": "Decentralized ML network; flagship AI narrative asset.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "fetch-ai",
@@ -29,7 +29,7 @@
      "confidence": 0.9,
      "rationale": "Artificial Superintelligence Alliance token (FET).",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "render-token",
@@ -40,7 +40,7 @@
      "confidence": 0.85,
      "rationale": "GPU rendering network, also DePIN.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "near",
@@ -51,7 +51,7 @@
      "confidence": 0.6,
      "rationale": "L1 positioning around AI / user-owned AI.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "ocean-protocol",
@@ -62,7 +62,7 @@
      "confidence": 0.8,
      "rationale": "Data marketplace for AI.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "singularitynet",
@@ -73,7 +73,7 @@
      "confidence": 0.8,
      "rationale": "Decentralized AI services marketplace.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "virtual-protocol",
@@ -84,7 +84,7 @@
      "confidence": 0.85,
      "rationale": "AI agent launchpad/economy.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -103,7 +103,7 @@
      "confidence": 0.95,
      "rationale": "Wireless DePIN network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "render-token",
@@ -114,7 +114,7 @@
      "confidence": 0.9,
      "rationale": "Distributed GPU compute.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "iota",
@@ -125,7 +125,7 @@
      "confidence": 0.55,
      "rationale": "IoT-oriented ledger (seed candidate from kit).",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "hivemapper",
@@ -136,7 +136,7 @@
      "confidence": 0.9,
      "rationale": "Decentralized mapping network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "filecoin",
@@ -147,7 +147,7 @@
      "confidence": 0.8,
      "rationale": "Decentralized storage network, also Storage.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "arweave",
@@ -158,7 +158,7 @@
      "confidence": 0.8,
      "rationale": "Permanent storage network, also Storage.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "grass",
@@ -169,7 +169,7 @@
      "confidence": 0.85,
      "rationale": "Bandwidth-sharing DePIN.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -188,7 +188,7 @@
      "confidence": 0.95,
      "rationale": "Tokenized treasuries / RWA issuer.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "centrifuge",
@@ -199,7 +199,7 @@
      "confidence": 0.9,
      "rationale": "Real-world credit tokenization.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "polymesh",
@@ -210,7 +210,7 @@
      "confidence": 0.85,
      "rationale": "Regulated securities chain.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "syrup",
@@ -221,7 +221,7 @@
      "confidence": 0.85,
      "rationale": "On-chain private credit.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "goldfinch",
@@ -232,7 +232,7 @@
      "confidence": 0.8,
      "rationale": "Decentralized credit protocol.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "reserve-rights-token",
@@ -243,7 +243,7 @@
      "confidence": 0.6,
      "rationale": "Asset-backed stablecoin governance.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -262,7 +262,7 @@
      "confidence": 0.95,
      "rationale": "Largest DEX governance token.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "aave",
@@ -273,7 +273,7 @@
      "confidence": 0.95,
      "rationale": "Lending protocol.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "jupiter-exchange-solana",
@@ -284,7 +284,7 @@
      "confidence": 0.95,
      "rationale": "Solana DEX aggregator.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "lido-dao",
@@ -295,7 +295,7 @@
      "confidence": 0.9,
      "rationale": "Liquid staking.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "curve-dao-token",
@@ -306,7 +306,7 @@
      "confidence": 0.9,
      "rationale": "Stablecoin AMM.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "raydium",
@@ -317,7 +317,7 @@
      "confidence": 0.9,
      "rationale": "Solana AMM/DEX.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -336,7 +336,7 @@
      "confidence": 0.95,
      "rationale": "Original meme asset.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "bonk",
@@ -347,7 +347,7 @@
      "confidence": 0.95,
      "rationale": "Solana meme asset.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "dogwifcoin",
@@ -358,7 +358,7 @@
      "confidence": 0.95,
      "rationale": "Solana meme asset.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "pepe",
@@ -369,7 +369,7 @@
      "confidence": 0.95,
      "rationale": "Ethereum meme asset.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "shiba-inu",
@@ -380,7 +380,7 @@
      "confidence": 0.9,
      "rationale": "Meme ecosystem token.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "popcat",
@@ -391,7 +391,7 @@
      "confidence": 0.9,
      "rationale": "Solana meme asset.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -410,7 +410,7 @@
      "confidence": 0.95,
      "rationale": "Gaming L2 / NFT infrastructure.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "gala",
@@ -421,7 +421,7 @@
      "confidence": 0.9,
      "rationale": "Gaming ecosystem.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "beam-2",
@@ -432,7 +432,7 @@
      "confidence": 0.85,
      "rationale": "Gaming network (Beam).",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "ronin",
@@ -443,7 +443,7 @@
      "confidence": 0.9,
      "rationale": "Gaming sidechain (Axie).",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "the-sandbox",
@@ -454,7 +454,7 @@
      "confidence": 0.9,
      "rationale": "Metaverse platform.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "decentraland",
@@ -465,7 +465,7 @@
      "confidence": 0.9,
      "rationale": "Virtual world.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "axie-infinity",
@@ -476,7 +476,7 @@
      "confidence": 0.9,
      "rationale": "Play-to-earn game.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -495,7 +495,7 @@
      "confidence": 0.95,
      "rationale": "Solana L1.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "avalanche-2",
@@ -506,7 +506,7 @@
      "confidence": 0.95,
      "rationale": "Avalanche L1.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "sui",
@@ -517,7 +517,7 @@
      "confidence": 0.95,
      "rationale": "Sui L1.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "near",
@@ -528,7 +528,7 @@
      "confidence": 0.9,
      "rationale": "NEAR L1, also AI.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "cardano",
@@ -539,7 +539,7 @@
      "confidence": 0.9,
      "rationale": "Cardano L1.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "polkadot",
@@ -550,7 +550,7 @@
      "confidence": 0.85,
      "rationale": "Polkadot relay chain.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "aptos",
@@ -561,7 +561,7 @@
      "confidence": 0.9,
      "rationale": "Aptos L1.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -580,7 +580,7 @@
      "confidence": 0.95,
      "rationale": "Ethereum L2 rollup.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "optimism",
@@ -591,7 +591,7 @@
      "confidence": 0.95,
      "rationale": "Ethereum L2 rollup.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "polygon-ecosystem-token",
@@ -602,7 +602,7 @@
      "confidence": 0.9,
      "rationale": "Polygon ecosystem token.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "starknet",
@@ -613,7 +613,7 @@
      "confidence": 0.9,
      "rationale": "ZK rollup.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "zksync",
@@ -624,7 +624,7 @@
      "confidence": 0.9,
      "rationale": "ZK rollup.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "immutable-x",
@@ -635,7 +635,7 @@
      "confidence": 0.7,
      "rationale": "Gaming-focused L2, also Gaming.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "mantle",
@@ -646,7 +646,7 @@
      "confidence": 0.85,
      "rationale": "Modular L2.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -665,7 +665,7 @@
      "confidence": 0.95,
      "rationale": "Oracle network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "pyth-network",
@@ -676,7 +676,7 @@
      "confidence": 0.95,
      "rationale": "Solana-native oracle network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "api3",
@@ -687,7 +687,7 @@
      "confidence": 0.9,
      "rationale": "First-party oracle network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "the-graph",
@@ -698,7 +698,7 @@
      "confidence": 0.85,
      "rationale": "Indexing protocol.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "band-protocol",
@@ -709,7 +709,7 @@
      "confidence": 0.9,
      "rationale": "Oracle network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "wormhole",
@@ -720,7 +720,7 @@
      "confidence": 0.8,
      "rationale": "Cross-chain messaging.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -739,7 +739,7 @@
      "confidence": 0.85,
      "rationale": "Cross-border payments asset.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "stellar",
@@ -750,7 +750,7 @@
      "confidence": 0.85,
      "rationale": "Payments network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "tether",
@@ -762,7 +762,7 @@
      "confidence": 0.95,
      "rationale": "Largest USD stablecoin.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "usd-coin",
@@ -774,7 +774,7 @@
      "confidence": 0.95,
      "rationale": "USD stablecoin.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "dai",
@@ -786,7 +786,7 @@
      "confidence": 0.9,
      "rationale": "Decentralized stablecoin.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "hedera-hashgraph",
@@ -797,7 +797,7 @@
      "confidence": 0.6,
      "rationale": "Enterprise DLT / payments.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -816,7 +816,7 @@
      "confidence": 0.95,
      "rationale": "Privacy coin.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "zcash",
@@ -827,7 +827,7 @@
      "confidence": 0.95,
      "rationale": "Shielded transactions.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "oasis-network",
@@ -838,7 +838,7 @@
      "confidence": 0.75,
      "rationale": "Confidential compute L1.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "secret",
@@ -849,7 +849,7 @@
      "confidence": 0.85,
      "rationale": "Confidential smart contracts.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "railgun",
@@ -860,7 +860,7 @@
      "confidence": 0.85,
      "rationale": "On-chain privacy system.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "tornado-cash",
@@ -871,7 +871,7 @@
      "confidence": 0.8,
      "rationale": "Privacy mixer governance.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   },
@@ -890,7 +890,7 @@
      "confidence": 0.95,
      "rationale": "Storage network.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "arweave",
@@ -901,7 +901,7 @@
      "confidence": 0.95,
      "rationale": "Permanent storage.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "storj",
@@ -912,7 +912,7 @@
      "confidence": 0.9,
      "rationale": "Decentralized cloud storage.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "siacoin",
@@ -923,7 +923,7 @@
      "confidence": 0.9,
      "rationale": "Storage marketplace.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "bittorrent",
@@ -934,7 +934,7 @@
      "confidence": 0.6,
      "rationale": "P2P file-sharing token.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     },
     {
      "coingecko_id": "swarm-bzz",
@@ -945,7 +945,7 @@
      "confidence": 0.8,
      "rationale": "Ethereum Swarm storage.",
      "active": true,
-     "reviewed_at": "2026-12-22"
+     "reviewed_at": "2026-12-23"
     }
    ]
   }
